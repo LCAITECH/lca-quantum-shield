@@ -18,8 +18,11 @@ quantum-api.lcaitech.com    → Cloudflare ──túnel──> cloudflared-quant
 
 1. Repositorio → Settings → Pages → Source: **GitHub Actions**.
 2. Custom domain: `quantum.lcaitech.com`.
-3. En Cloudflare (DNS de lcaitech.com): registro `CNAME quantum → <usuario-de-github>.github.io`, **primero sin proxy (nube gris)**, para que GitHub pueda emitir su certificado. Cuando Pages muestre el certificado activo, se activa "Enforce HTTPS" y se puede pasar a la nube naranja (con SSL/TLS en modo **Full (strict)**), así el sitio también se entrega con intercambio poscuántico desde Cloudflare.
-4. Opcional, en Settings → Secrets and variables → Actions → **Variables**: `LCA_API_URL`, `LCA_SITE_DOMAIN`, `LCA_CONTACT`.
+3. En Cloudflare (DNS de lcaitech.com): registro `CNAME quantum → <usuario-de-github>.github.io`, **sin proxy (nube gris)**, y dejarlo así. GitHub emite y renueva solo su certificado (Let's Encrypt) y su red ya entrega TLS 1.3 con intercambio híbrido poscuántico: el sitio saca **A (89/100)** en nuestra propia herramienta. Con la nube naranja, GitHub no podría renovar el certificado y el sitio daría error a los tres meses.
+4. Cuando Pages muestre el certificado, activar **Enforce HTTPS**.
+
+> Si el certificado no aparece después de cargar el DNS (por ejemplo, porque GitHub consultó el dominio antes de que existiera y guardó la respuesta negativa), quitar el dominio en Settings → Pages y volver a ponerlo: eso lo obliga a pedir el certificado de nuevo.
+5. Opcional, en Settings → Secrets and variables → Actions → **Variables**: `LCA_API_URL`, `LCA_SITE_DOMAIN`, `LCA_CONTACT`.
 
 Para generarlo a mano: `python tools/build_pages.py` (deja todo en `site/`).
 
