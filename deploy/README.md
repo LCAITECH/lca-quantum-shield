@@ -18,7 +18,7 @@ quantum-api.lcaitech.com    → Cloudflare ──túnel──> cloudflared-quant
 
 1. Repositorio → Settings → Pages → Source: **GitHub Actions**.
 2. Custom domain: `quantum.lcaitech.com`.
-3. En Cloudflare (DNS de lcaitech.com): registro `CNAME quantum → <usuario-de-github>.github.io`.
+3. En Cloudflare (DNS de lcaitech.com): registro `CNAME quantum → <usuario-de-github>.github.io`, **primero sin proxy (nube gris)**, para que GitHub pueda emitir su certificado. Cuando Pages muestre el certificado activo, se activa "Enforce HTTPS" y se puede pasar a la nube naranja (con SSL/TLS en modo **Full (strict)**), así el sitio también se entrega con intercambio poscuántico desde Cloudflare.
 4. Opcional, en Settings → Secrets and variables → Actions → **Variables**: `LCA_API_URL`, `LCA_SITE_DOMAIN`, `LCA_CONTACT`.
 
 Para generarlo a mano: `python tools/build_pages.py` (deja todo en `site/`).
@@ -64,8 +64,11 @@ Se crea una sola vez, con la credencial de `cloudflared` de la VM (`~/.cloudflar
 
 ```bash
 cloudflared tunnel create lca-quantum
-cloudflared tunnel route dns lca-quantum quantum-api.lcaitech.com
 ```
+
+El registro DNS se crea **en el panel de Cloudflare**, zona lcaitech.com: `CNAME quantum-api → <ID del túnel>.cfargotunnel.com`, con proxy (nube naranja).
+
+> **Cuidado con `cloudflared tunnel route dns`:** la credencial `cert.pem` pertenece a **una sola zona** (la que se eligió al hacer `cloudflared login`). Si el nombre pedido es de otra zona, `cloudflared` no da error: le agrega la zona de la credencial al final y crea un registro equivocado (por ejemplo `quantum-api.lcaitech.com.otra-zona.com`). Usarlo solo si la credencial es de lcaitech.com; si no, crear el registro en el panel.
 
 Configuración en `~/.cloudflared/config-quantum.yml`:
 
