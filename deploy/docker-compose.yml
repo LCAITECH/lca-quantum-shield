@@ -1,0 +1,36 @@
+# Sitio público de LCA Quantum Shield.
+#
+#   cd deploy && docker compose up -d --build
+#
+# Escucha SOLO en 127.0.0.1:8770: el único acceso desde afuera es el túnel de
+# Cloudflare (ver deploy/README.md). Por eso es seguro confiar en CF-Connecting-IP.
+
+name: lca-quantum
+
+services:
+  web:
+    build: ..
+    image: lca-quantum-shield:latest
+    container_name: lca-quantum-shield
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8770:8770"
+    environment:
+      LCA_PUBLIC: "1"
+      LCA_TRUST_PROXY: "1"
+      LCA_RATE_LIMIT: "8/600"
+      LCA_MAX_CONCURRENT: "4"
+      LCA_CACHE_TTL: "600"
+      LCA_CONTACT: "${LCA_CONTACT:-}"
+      # El sitio vive en GitHub Pages y llama a esta API desde el navegador.
+      LCA_CORS_ORIGINS: "${LCA_CORS_ORIGINS:-https://quantum.lcaitech.com}"
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    mem_limit: 512m
+    cpus: 1.0
+    pids_limit: 256

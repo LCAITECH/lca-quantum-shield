@@ -1,0 +1,50 @@
+name: Publicar sitio (GitHub Pages)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "quantum_shield/web/**"
+      - "quantum_shield/scoring.py"
+      - "quantum_shield/__init__.py"
+      - "tools/build_pages.py"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  construir:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      # Variables opcionales del repositorio (Settings → Secrets and variables → Actions → Variables):
+      # LCA_API_URL, LCA_SITE_DOMAIN y LCA_CONTACT. Si no están, se usan los valores por defecto.
+      - run: python tools/build_pages.py
+        env:
+          LCA_API_URL: ${{ vars.LCA_API_URL }}
+          LCA_SITE_DOMAIN: ${{ vars.LCA_SITE_DOMAIN }}
+          LCA_CONTACT: ${{ vars.LCA_CONTACT }}
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+
+  publicar:
+    needs: construir
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4

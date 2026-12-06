@@ -1,0 +1,10 @@
+**/__pycache__
+**/*.pyc
+.git
+.claude
+dist
+lab
+tests
+docs
+tools
+*.md

@@ -1,0 +1,91 @@
+# Despliegue público
+
+## Arquitectura
+
+```
+quantum.lcaitech.com        → GitHub Pages: el sitio (portada, educación, NIST, privacidad, metodología)
+        │  el navegador llama a la API solo para analizar un dominio
+        ▼
+quantum-api.lcaitech.com    → Cloudflare ──túnel──> cloudflared-quantum ──> 127.0.0.1:8770 (contenedor)
+```
+
+- **El sitio** se publica solo desde GitHub Actions (`.github/workflows/pages.yml`) con cada cambio en `main`. No depende del servidor: si la API se cae, el sitio sigue en línea y el botón "Analizar" avisa que el servicio no está disponible.
+- **La API** corre en un contenedor que escucha **solo en 127.0.0.1:8770**: desde la red local o desde internet no se llega directo. El único acceso es el túnel de Cloudflare. Acepta llamadas del navegador solo desde `https://quantum.lcaitech.com` (CORS).
+- Se usa `quantum-api.lcaitech.com` y no `api.quantum.lcaitech.com` porque el certificado gratuito de Cloudflare cubre un solo nivel de subdominio (`*.lcaitech.com`).
+- Túnel propio (`lca-quantum`), separado de los túneles de otros proyectos.
+
+## Sitio (GitHub Pages)
+
+1. Repositorio → Settings → Pages → Source: **GitHub Actions**.
+2. Custom domain: `quantum.lcaitech.com`.
+3. En Cloudflare (DNS de lcaitech.com): registro `CNAME quantum → <usuario-de-github>.github.io`.
+4. Opcional, en Settings → Secrets and variables → Actions → **Variables**: `LCA_API_URL`, `LCA_SITE_DOMAIN`, `LCA_CONTACT`.
+
+Para generarlo a mano: `python tools/build_pages.py` (deja todo en `site/`).
+
+## Protecciones de la versión pública (`LCA_PUBLIC=1`)
+
+| Protección | Detalle |
+|---|---|
+| Solo dominios | No acepta direcciones IP. |
+| Solo puerto 443 | No se puede usar para recorrer puertos. |
+| Sin sonda SSH | No se conecta al puerto 22 de terceros; SSH queda para la auditoría interna. |
+| Sin redes privadas | Rechaza dominios que resuelven a direcciones internas. |
+| Límite de uso | 8 análisis cada 10 minutos por IP (`LCA_RATE_LIMIT`). |
+| Concurrencia | Hasta 4 análisis simultáneos (`LCA_MAX_CONCURRENT`). |
+| Caché | Un mismo dominio se reutiliza durante 10 minutos: no se vuelve a conectar ni consume el límite. |
+| Privacidad | Sin registro de accesos (`--no-access-log`), sin cookies, sin analítica; todo en memoria. |
+| Cabeceras | CSP estricta, HSTS, `X-Frame-Options: DENY`, `nosniff`. |
+| Contenedor | Usuario sin privilegios, sistema de archivos de solo lectura, sin capacidades, 512 MB y 1 CPU. |
+| API | Sin `/docs` ni `/openapi.json`. |
+
+## API (contenedor)
+
+En la VM, carpeta `~/lca-quantum/deploy`:
+
+```bash
+docker compose up -d --build     # levantar o actualizar
+docker compose ps                # estado
+docker compose logs --tail 50    # errores (no hay registro de visitas)
+docker compose down              # apagar la API (el sitio sigue en línea)
+```
+
+Para cambiar el contacto de la política de privacidad: `LCA_CONTACT=correo@dominio docker compose up -d`.
+
+### Actualizar a una versión nueva
+
+1. En la máquina de desarrollo: `python -m pytest` (todo en verde).
+2. Copiar `quantum_shield/`, `Dockerfile`, `requirements.txt` y `deploy/` a `~/lca-quantum/` en la VM.
+3. En la VM: `cd ~/lca-quantum/deploy && docker compose up -d --build`.
+
+## Túnel de Cloudflare
+
+Se crea una sola vez, con la credencial de `cloudflared` de la VM (`~/.cloudflared/cert.pem`):
+
+```bash
+cloudflared tunnel create lca-quantum
+cloudflared tunnel route dns lca-quantum quantum-api.lcaitech.com
+```
+
+Configuración en `~/.cloudflared/config-quantum.yml`:
+
+```yaml
+tunnel: <ID del túnel>
+credentials-file: /home/<usuario>/.cloudflared/<ID del túnel>.json
+ingress:
+  - hostname: quantum-api.lcaitech.com
+    service: http://localhost:8770
+  - service: http_status:404
+```
+
+Y el conector, como contenedor con red del host (igual que los otros túneles):
+
+```bash
+docker run -d --name cloudflared-quantum --network host --restart unless-stopped \
+  -v /home/<usuario>/.cloudflared:/home/<usuario>/.cloudflared:ro --user "$(id -u):$(id -g)" \
+  cloudflare/cloudflared:latest tunnel --no-autoupdate --config /home/<usuario>/.cloudflared/config-quantum.yml run
+```
+
+## Recomendado en el panel de Cloudflare (lcaitech.com)
+
+- **SSL/TLS → Edge Certificates → Minimum TLS Version: 1.2.** Por defecto Cloudflare acepta TLS 1.0 y 1.1; subirlo hace que nuestro propio sitio saque mejor nota en nuestra propia herramienta.

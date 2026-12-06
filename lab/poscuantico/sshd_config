@@ -1,0 +1,11 @@
+# SSH "poscuántico": valores por defecto de OpenSSH 10, que ya priorizan
+# mlkem768x25519-sha256. No se fuerza ningún algoritmo.
+Port 22
+HostKey /etc/ssh/ssh_host_ed25519_key
+HostKey /etc/ssh/ssh_host_ecdsa_key
+
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication no
+PermitRootLogin no
+UsePAM no

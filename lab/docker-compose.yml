@@ -1,0 +1,32 @@
+# Laboratorio de LCA Quantum Shield: tres servidores con configuraciones conocidas.
+#
+#   docker compose up -d --build        (en la VM)
+#   python lab/run_lab.py --host <IP-de-la-VM>   (desde cualquier máquina con el proyecto)
+#
+# ATENCIÓN: el escenario "viejo" es inseguro A PROPÓSITO. No lo expongas a internet.
+# Por defecto los puertos se abren en todas las interfaces de la VM para poder escanearla
+# desde tu red local; para limitarlo: LAB_BIND=192.168.x.y docker compose up -d
+
+name: lca-lab
+
+services:
+  viejo:
+    build: ./viejo
+    ports:
+      - "${LAB_BIND:-0.0.0.0}:8441:443"
+      - "${LAB_BIND:-0.0.0.0}:2221:22"
+    restart: unless-stopped
+
+  actual:
+    build: ./actual
+    ports:
+      - "${LAB_BIND:-0.0.0.0}:8442:443"
+      - "${LAB_BIND:-0.0.0.0}:2222:22"
+    restart: unless-stopped
+
+  poscuantico:
+    build: ./poscuantico
+    ports:
+      - "${LAB_BIND:-0.0.0.0}:8443:443"
+      - "${LAB_BIND:-0.0.0.0}:2223:22"
+    restart: unless-stopped

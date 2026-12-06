@@ -1,0 +1,15 @@
+# SSH "actual": algoritmos modernos, pero se quita el intercambio poscuántico
+# (NTRU Prime) que OpenSSH 9.x trae por defecto, para tener un caso "clásico bien hecho".
+Port 22
+HostKey /etc/ssh/ssh_host_ed25519_key
+HostKey /etc/ssh/ssh_host_ecdsa_key
+
+KexAlgorithms curve25519-sha256,ecdh-sha2-nistp256
+HostKeyAlgorithms ssh-ed25519,ecdsa-sha2-nistp256
+Ciphers chacha20-poly1305@openssh.com,aes256-gcm@openssh.com
+
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication no
+PermitRootLogin no
+UsePAM no

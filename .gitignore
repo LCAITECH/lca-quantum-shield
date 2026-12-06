@@ -1,0 +1,22 @@
+# Estrategia comercial y notas internas: nunca al repositorio
+privado/
+
+# Resultados de escaneos (pueden contener IP y datos de redes reales)
+lab/resultados/
+lca-agente-*/
+
+# Generados
+dist/
+site/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.egg-info/
+
+# Entornos y configuración local
+.venv/
+venv/
+.env
+.claude/
+.vscode/
+.idea/

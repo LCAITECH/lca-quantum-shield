@@ -1,0 +1,15 @@
+# SSH "viejo": algoritmos con SHA-1 y 3DES. Nadie puede iniciar sesión:
+# no hay contraseñas ni claves autorizadas. Solo sirve para que el escáner lea el KEXINIT.
+Port 22
+HostKey /etc/ssh/ssh_host_rsa_key
+HostKey /etc/ssh/ssh_host_ed25519_key
+
+KexAlgorithms diffie-hellman-group1-sha1,diffie-hellman-group14-sha1,curve25519-sha256
+HostKeyAlgorithms ssh-rsa,rsa-sha2-256
+Ciphers 3des-cbc,aes128-ctr
+
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PubkeyAuthentication no
+PermitRootLogin no
+UsePAM no

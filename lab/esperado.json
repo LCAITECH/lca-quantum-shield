@@ -1,0 +1,82 @@
+{
+  "viejo": {
+    "descripcion": "Servidor sin mantenimiento: TLS 1.0-1.2, RSA-1024 con SHA-1, transporte RSA, SSH con SHA-1 y 3DES",
+    "nota_3des": "El OpenSSL de Debian 12 no incluye 3DES para TLS: aunque nginx lo pida, el servidor no puede ofrecerlo. Se verifica que el escáner NO lo reporte (sin falso positivo). La detección de 3DES en TLS se prueba con el respondedor simulado de tests/test_lab_simulado.py.",
+    "nombre": "viejo.lab.test",
+    "puerto_tls": 8441,
+    "puerto_ssh": 2221,
+    "nota": "E",
+    "puntaje_max": 29,
+    "versiones": { "TLS 1.0": true, "TLS 1.1": true, "TLS 1.2": true, "TLS 1.3": false },
+    "hallazgos": {
+      "no-tls13": "critical",
+      "pq-kex-missing": "critical",
+      "rsa-kex-preferred": "critical",
+      "cert-weak-key": "critical",
+      "legacy-tls": "high",
+      "cert-untrusted": "high",
+      "ssh-pq-missing": "high",
+      "ssh-weak": "medium",
+      "cert-manual": "low"
+    },
+    "no_deben_aparecer": ["pq-kex-ok", "ssh-pq-ok", "weak-ciphers"],
+    "inventario": {
+      "3DES": "broken",
+      "RSA 1024": "broken",
+      "SHA-1": "broken",
+      "RSA con SHA-1": "broken",
+      "DH con SHA-1": "broken",
+      "Transporte de clave RSA": "classic"
+    }
+  },
+  "actual": {
+    "descripcion": "Bien configurado hoy, sin poscuántico: TLS 1.2-1.3, ECDSA P-256, solo ECDHE, SSH moderno clásico",
+    "nombre": "actual.lab.test",
+    "puerto_tls": 8442,
+    "puerto_ssh": 2222,
+    "nota": "C",
+    "puntaje_min": 50,
+    "puntaje_max": 69,
+    "versiones": { "TLS 1.0": false, "TLS 1.1": false, "TLS 1.2": true, "TLS 1.3": true },
+    "hallazgos": {
+      "pq-kex-missing": "high",
+      "cert-untrusted": "high",
+      "ssh-pq-missing": "high",
+      "cert-classic-signature": "medium"
+    },
+    "no_deben_aparecer": [
+      "no-tls13", "legacy-tls", "rsa-kex", "rsa-kex-preferred", "weak-ciphers",
+      "cert-weak-key", "cert-manual", "ssh-weak", "pq-kex-ok", "ssh-pq-ok"
+    ],
+    "inventario": {
+      "ECDSA P-256": "classic",
+      "X25519 (ECDH)": "classic",
+      "Ed25519": "classic"
+    },
+    "inventario_ausente": ["3DES", "SHA-1", "RSA 1024"]
+  },
+  "poscuantico": {
+    "descripcion": "Lo recomendado hoy: OpenSSL 3.5 con X25519MLKEM768 y OpenSSH 10 con mlkem768x25519-sha256",
+    "nombre": "pq.lab.test",
+    "puerto_tls": 8443,
+    "puerto_ssh": 2223,
+    "nota": "A",
+    "puntaje_min": 85,
+    "versiones": { "TLS 1.0": false, "TLS 1.1": false, "TLS 1.2": true, "TLS 1.3": true },
+    "hallazgos": {
+      "pq-kex-ok": "ok",
+      "ssh-pq-ok": "ok",
+      "cert-untrusted": "high",
+      "cert-classic-signature": "medium"
+    },
+    "no_deben_aparecer": [
+      "pq-kex-missing", "pq-draft", "no-tls13", "legacy-tls", "rsa-kex", "rsa-kex-preferred",
+      "weak-ciphers", "cert-weak-key", "ssh-pq-missing", "ssh-weak"
+    ],
+    "inventario": {
+      "ML-KEM-768 + X25519": "pq",
+      "ECDSA P-256": "classic"
+    },
+    "inventario_ausente": ["3DES", "SHA-1"]
+  }
+}

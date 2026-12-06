@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>LCA Quantum Shield · Diagnóstico de preparación cuántica</title>
+  <meta name="description" content="Analizá qué tan preparada está tu infraestructura para la criptografía poscuántica.">
+  <link rel="icon" href="/static/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <canvas id="lattice" aria-hidden="true"></canvas>
+  <div class="glow glow-a" aria-hidden="true"></div>
+  <div class="glow glow-b" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="brand" href="#/analizar" aria-label="LCA Quantum Shield, inicio">
+      <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
+        <defs>
+          <linearGradient id="bm" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#5eead4"/><stop offset="1" stop-color="#a78bfa"/>
+          </linearGradient>
+        </defs>
+        <path d="M16 3.5 6.5 7.2v7c0 5.9 4 11.2 9.5 13.1 5.5-1.9 9.5-7.2 9.5-13.1v-7z" fill="rgba(94,234,212,.06)" stroke="url(#bm)" stroke-width="2" stroke-linejoin="round"/>
+        <g class="brand-orbits">
+          <ellipse cx="16" cy="15.2" rx="6" ry="2.3" fill="none" stroke="url(#bm)" stroke-width="1.2" transform="rotate(35 16 15.2)"/>
+          <ellipse cx="16" cy="15.2" rx="6" ry="2.3" fill="none" stroke="url(#bm)" stroke-width="1.2" transform="rotate(-35 16 15.2)"/>
+        </g>
+        <circle cx="16" cy="15.2" r="1.7" fill="#5eead4"/>
+      </svg>
+      <span class="brand-text"><span class="brand-lca">LCA</span> Quantum Shield</span>
+    </a>
+    <nav class="nav-links" aria-label="Secciones">
+      <a href="#/analizar" data-nav="analizar">Analizar</a>
+      <a href="#/por-que" data-nav="por-que">¿Por qué ahora?</a>
+      <a href="#/simple" data-nav="simple">Explicado simple</a>
+      <a href="#/metodologia" data-nav="metodologia">Metodología</a>
+    </nav>
+  </header>
+
+  <main>
+    <!-- ============================================================ ANALIZAR -->
+    <div class="view" data-view="analizar">
+      <section class="hero" id="hero">
+        <div class="eyebrow"><span class="pulse"></span>Criptografía poscuántica · NIST FIPS 203 · 204 · 205 · IR 8547</div>
+        <h1>¿Tu cifrado sobrevive a la <span class="grad">era cuántica</span>?</h1>
+        <p class="lead">Analizamos la superficie externa de tu dominio, lo que cualquiera ve desde internet, y te decimos qué tan preparada está para la transición a la criptografía poscuántica. Sin instalar nada. En segundos.</p>
+
+        <form id="scan-form" class="scan-box" autocomplete="off">
+          <svg class="scan-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>
+          <input id="target" name="target" type="text" inputmode="url" placeholder="tuempresa.com.ar" spellcheck="false" aria-label="Dominio a analizar">
+          <button type="submit" id="scan-btn">
+            <span>Analizar</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </form>
+        <div class="examples">
+          Probá con
+          <button type="button" data-example="cloudflare.com">cloudflare.com</button>
+          <button type="button" data-example="github.com">github.com</button>
+          <button type="button" data-example="www.google.com">google.com</button>
+        </div>
+        <ul class="trust">
+          <li><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8.5 7 10 4-1.5 7-5.5 7-10V6z"/></svg>Solo observa: no modifica nada</li>
+          <li><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></svg>Informe en español, para técnicos y no técnicos</li>
+          <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Respaldado en documentación oficial del NIST</li>
+        </ul>
+        <div class="pillars">
+          <a class="pillar" href="#/analizar" data-focus-scan><b>Diagnóstico</b><span>Qué tan preparada está tu superficie externa</span></a>
+          <a class="pillar" href="#/simple"><b>Educación</b><span>Explicado para cualquiera, sin tecnicismos</span></a>
+          <a class="pillar" href="#/por-que"><b>Respaldo oficial</b><span>Fechas y fuentes del NIST, verificables</span></a>
+        </div>
+      </section>
+
+      <section id="progress" class="progress" hidden>
+        <div class="card progress-card">
+          <div class="progress-head">
+            <div class="atom" aria-hidden="true"><span></span><span></span><span></span><i></i></div>
+            <div>
+              <p class="kicker">Analizando</p>
+              <h2 id="p-host">—</h2>
+            </div>
+          </div>
+          <ol class="steps" id="steps"></ol>
+          <div class="progress-bar"><span id="p-bar"></span></div>
+        </div>
+      </section>
+
+      <section id="error" class="error-box" hidden>
+        <div class="card">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v6M12 16.5v.5"/></svg>
+          <div>
+            <h3>No pudimos completar el análisis</h3>
+            <p id="error-msg"></p>
+          </div>
+        </div>
+      </section>
+
+      <section id="results" class="results" hidden></section>
+    </div>
+
+    <!-- ============================================================ POR QUÉ -->
+    <div class="view" data-view="por-que" hidden>
+      <section class="page-head">
+        <p class="kicker">Respaldo oficial</p>
+        <h1>¿Por qué debemos prepararnos ahora?</h1>
+        <p class="lead">La amenaza es futura, pero la preparación empieza hoy. Esto no es una opinión de LCA ITECH: es lo que plantea el NIST, el organismo de estándares tecnológicos de Estados Unidos, en su documento oficial de transición.</p>
+      </section>
+
+      <section class="hndl card">
+        <div class="hndl-visual" aria-hidden="true">
+          <div class="hndl-row"><span class="hndl-year">Hoy</span><span class="hndl-line"><i class="packet"></i><i class="packet"></i><i class="packet"></i></span><span class="hndl-vault">Datos grabados</span></div>
+          <div class="hndl-row future"><span class="hndl-year">Mañana</span><span class="hndl-line"><i class="unlock"></i></span><span class="hndl-vault open">Descifrados</span></div>
+        </div>
+        <div>
+          <p class="kicker">El riesgo, en una frase</p>
+          <h2>Cosechar ahora, descifrar después</h2>
+          <p>Una computadora cuántica capaz de romper el cifrado actual todavía no existe. Pero la información cifrada que viaja hoy se puede <strong>grabar y guardar</strong>. El día que esa computadora exista, lo guardado se podrá abrir.</p>
+          <p>Por eso importa cuánto tiempo tiene que seguir siendo secreta tu información. El propio NIST pone como ejemplo las historias clínicas.</p>
+        </div>
+      </section>
+
+      <section class="example-hero card">
+        <div class="example-icon" aria-hidden="true">
+          <svg viewBox="0 0 48 48"><rect x="8" y="12" width="32" height="28" rx="4"/><path d="M18 12V8h12v4M24 20v12M18 26h12"/></svg>
+        </div>
+        <div>
+          <p class="kicker">Un ejemplo concreto</p>
+          <h2>Una clínica y sus historias clínicas</h2>
+          <p>Una clínica tiene que mantener confidenciales las historias clínicas de sus pacientes durante unos veinte años. Hoy esa información viaja protegida y nadie puede leerla. Pero si alguien captura esos datos cifrados hoy y los guarda, podría intentar abrirlos cuando disponga de una computadora cuántica suficientemente potente, dentro del período en que esa información todavía debería ser secreta.</p>
+          <p class="example-moral">La amenaza es futura, pero la preparación empieza hoy.</p>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title">¿A quién le importa más?</h2>
+        <p class="section-sub">La pregunta clave es: <b>¿cuántos años tiene que seguir siendo secreta esta información?</b> Si son más años de los que tardaría en llegar la computadora cuántica, más el tiempo que lleva migrar, hay que empezar ya.</p>
+        <div class="examples-grid">
+          <article class="card ex">
+            <span class="ex-years">20+ años</span>
+            <h3>Salud</h3>
+            <p>Historias clínicas, estudios, diagnósticos.</p>
+            <span class="ex-risk high">Prioridad alta</span>
+          </article>
+          <article class="card ex">
+            <span class="ex-years">10–30 años</span>
+            <h3>Estudios jurídicos</h3>
+            <p>Contratos, litigios, acuerdos confidenciales.</p>
+            <span class="ex-risk high">Prioridad alta</span>
+          </article>
+          <article class="card ex">
+            <span class="ex-years">10+ años</span>
+            <h3>Bancos y fintechs</h3>
+            <p>Datos de clientes, legajos, operaciones, claves de sistemas.</p>
+            <span class="ex-risk high">Prioridad alta</span>
+          </article>
+          <article class="card ex">
+            <span class="ex-years">5–15 años</span>
+            <h3>Industria y comercio</h3>
+            <p>Planos, fórmulas, estrategias, licitaciones.</p>
+            <span class="ex-risk mid">Prioridad media</span>
+          </article>
+          <article class="card ex">
+            <span class="ex-years">Minutos</span>
+            <h3>Lo que no corre riesgo</h3>
+            <p>Un código de verificación que vence en 5 minutos: cuando alguien pueda abrirlo, ya no sirve para nada.</p>
+            <span class="ex-risk low">Sin urgencia</span>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title">La línea de tiempo oficial</h2>
+        <p class="section-sub">Fechas del documento NIST IR 8547 (versión final, 27 de octubre de 2026). Cada hito indica a quién aplica.</p>
+        <ol class="vtl">
+          <li class="vtl-item done">
+            <span class="vtl-date">Agosto 2024</span>
+            <div><h3>Primeros estándares poscuánticos</h3><p>El NIST publica FIPS 203 (ML-KEM), FIPS 204 (ML-DSA) y FIPS 205 (SLH-DSA): los nuevos algoritmos que reemplazan a los vulnerables.</p><span class="vtl-tag">Publicado</span></div>
+          </li>
+          <li class="vtl-item done">
+            <span class="vtl-date">Octubre 2026</span>
+            <div><h3>Plan definitivo de transición</h3><p>El NIST publica la versión final del IR 8547 (el borrador era de noviembre de 2024): qué algoritmos se retiran, cuándo y por cuáles se reemplazan.</p><span class="vtl-tag">Publicado</span></div>
+          </li>
+          <li class="vtl-item now">
+            <span class="vtl-date">Hoy</span>
+            <div><h3>Inventariar, evaluar y planificar</h3><p>El NIST pide tratar la migración como una <b>prioridad operativa actual</b>: empezar por el inventario criptográfico, el plan de migración y las primeras implementaciones. Las transiciones anteriores llevaron de 10 a 20 años.</p><span class="vtl-tag">Recomendación para todas las organizaciones</span></div>
+          </li>
+          <li class="vtl-item">
+            <span class="vtl-date">2030</span>
+            <div><h3>Primeras exigencias al gobierno de EE.&nbsp;UU.</h3><p>Las agencias federales deben soportar TLS 1.3 desde el 2 de enero de 2030. Sus sistemas más sensibles deben usar intercambio de claves poscuántico antes del 31 de diciembre de 2030.</p><span class="vtl-tag us">Gobierno federal de EE.&nbsp;UU.</span></div>
+          </li>
+          <li class="vtl-item warn">
+            <span class="vtl-date">Después de 2030</span>
+            <div><h3>RSA y curvas elípticas, obsoletos</h3><p>RSA, ECDSA, EdDSA, Diffie-Hellman y ECDH pasan a estar desaconsejados (<i>deprecated</i>). Se pueden seguir usando mientras se migra.</p><span class="vtl-tag">Estándares y guías del NIST</span></div>
+          </li>
+          <li class="vtl-item">
+            <span class="vtl-date">2031</span>
+            <div><h3>Firmas poscuánticas en el gobierno de EE.&nbsp;UU.</h3><p>Los sistemas federales más sensibles deben usar firmas digitales poscuánticas antes del 31 de diciembre de 2031.</p><span class="vtl-tag us">Gobierno federal de EE.&nbsp;UU.</span></div>
+          </li>
+          <li class="vtl-item danger">
+            <span class="vtl-date">Después de 2035</span>
+            <div><h3>Dejan de estar permitidos</h3><p>Esos algoritmos ya no se permiten bajo los estándares y guías del NIST. 2035 es también la meta para completar la migración del gobierno federal.</p><span class="vtl-tag">Estándares y guías del NIST</span></div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="two-col">
+        <div class="card">
+          <h2 class="card-title">Lo que dice el documento</h2>
+          <ul class="checks">
+            <li>La amenaza ya existe aunque la computadora no: los datos se pueden recolectar hoy y descifrar después.</li>
+            <li>Los datos con sensibilidad a largo plazo, como las historias clínicas, son los más urgentes.</li>
+            <li>Las organizaciones deberían empezar ya por el inventario criptográfico y el plan de migración.</li>
+            <li>AES de 128 bits o más y SHA-256 siguen siendo adecuados: el foco está en RSA y curvas elípticas.</li>
+            <li>Las soluciones híbridas (clásico + poscuántico) se aceptan como paso intermedio.</li>
+          </ul>
+        </div>
+        <div class="card not-card">
+          <h2 class="card-title">Lo que estas fechas <u>no</u> significan</h2>
+          <ul class="crosses">
+            <li><b>No son una prohibición legal mundial.</b> Rigen bajo los estándares y guías del NIST; las obligaciones con fecha concreta son para el gobierno federal de Estados Unidos. En la práctica, la industria global suele seguirlas.</li>
+            <li><b>No dicen cuándo llegará la computadora cuántica.</b> Nadie lo sabe con certeza. Las fechas marcan el ritmo de la transición, no una predicción.</li>
+            <li><b>No implican que LCA Quantum Shield esté certificado por el NIST.</b> Nuestra herramienta se basa en sus publicaciones, pero no cuenta con ninguna certificación oficial.</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="card sources">
+        <h2 class="card-title">Fuentes oficiales</h2>
+        <p class="section-sub">Todo lo que dice esta página se puede verificar en estos documentos públicos del NIST (en inglés).</p>
+        <ul class="source-list">
+          <li><a href="https://csrc.nist.gov/pubs/ir/8547/final" target="_blank" rel="noopener noreferrer"><b>NIST IR 8547</b> · Transition to Post-Quantum Cryptography Standards (versión final, octubre de 2026)</a></li>
+          <li><a href="https://csrc.nist.gov/news/2026/transition-to-pqc-standards-nist-ir-8547" target="_blank" rel="noopener noreferrer"><b>Anuncio oficial del NIST</b> · 27 de octubre de 2026</a></li>
+          <li><a href="https://doi.org/10.6028/NIST.IR.8547" target="_blank" rel="noopener noreferrer"><b>DOI</b> · 10.6028/NIST.IR.8547</a></li>
+          <li><a href="https://csrc.nist.gov/pubs/fips/203/final" target="_blank" rel="noopener noreferrer"><b>FIPS 203</b> · ML-KEM, intercambio de claves poscuántico</a></li>
+          <li><a href="https://csrc.nist.gov/pubs/fips/204/final" target="_blank" rel="noopener noreferrer"><b>FIPS 204</b> · ML-DSA, firma digital poscuántica</a></li>
+          <li><a href="https://csrc.nist.gov/pubs/fips/205/final" target="_blank" rel="noopener noreferrer"><b>FIPS 205</b> · SLH-DSA, firma digital poscuántica basada en hash</a></li>
+        </ul>
+      </section>
+
+      <section class="cta-band card">
+        <div>
+          <h2>No vendemos miedo: explicamos una transición real</h2>
+          <p>El primer paso es saber dónde estás parado. El análisis externo es gratuito y tarda segundos.</p>
+        </div>
+        <a class="btn primary" href="#/analizar" data-focus-scan>Analizar mi dominio</a>
+      </section>
+    </div>
+
+    <!-- ============================================================ SIMPLE -->
+    <div class="view" data-view="simple" hidden>
+      <section class="page-head">
+        <p class="kicker">Educación</p>
+        <h1>Explicado simple</h1>
+        <p class="lead">Para entender el informe no hace falta ser técnico. Estas son las ideas básicas, con ejemplos de la vida cotidiana.</p>
+      </section>
+
+      <section>
+        <h2 class="section-title">Las piezas, con analogías</h2>
+        <div class="glossary">
+          <article class="card gl">
+            <span class="gl-emoji" aria-hidden="true">🔒</span>
+            <h3>Cifrado</h3>
+            <p>Un candado sobre la información. Sin la llave, lo que viaja por internet es ilegible.</p>
+          </article>
+          <article class="card gl">
+            <span class="gl-emoji" aria-hidden="true">📬</span>
+            <h3>Clave pública (RSA, curvas elípticas)</h3>
+            <p>Como un buzón: cualquiera puede dejar una carta, pero solo el dueño tiene la llave para abrirlo. <b>Esta es la parte que las computadoras cuánticas podrían romper.</b></p>
+          </article>
+          <article class="card gl">
+            <span class="gl-emoji" aria-hidden="true">🗝️</span>
+            <h3>Cifrado simétrico (AES)</h3>
+            <p>Una caja fuerte con una llave que comparten las dos partes. Las computadoras cuánticas la afectan muy poco.</p>
+          </article>
+          <article class="card gl">
+            <span class="gl-emoji" aria-hidden="true">🤝</span>
+            <h3>Intercambio de claves</h3>
+            <p>Cómo dos partes se ponen de acuerdo en una llave secreta sin que nadie que escuche pueda copiarla. Es el punto más urgente para migrar.</p>
+          </article>
+          <article class="card gl">
+            <span class="gl-emoji" aria-hidden="true">🪪</span>
+            <h3>Certificado digital</h3>
+            <p>El documento de identidad del sitio web. Le prueba al visitante que está hablando con el sitio real y no con un impostor.</p>
+          </article>
+          <article class="card gl">
+            <span class="gl-emoji" aria-hidden="true">✉️</span>
+            <h3>TLS (el candadito del navegador)</h3>
+            <p>El sobre cerrado en el que viaja todo entre tu navegador y el sitio. TLS 1.3 es la versión más moderna y la única que admite protección poscuántica.</p>
+          </article>
+          <article class="card gl">
+            <span class="gl-emoji" aria-hidden="true">🔐</span>
+            <h3>Híbrido</h3>
+            <p>Un doble candado: uno tradicional y otro poscuántico. Si alguno falla, el otro sigue protegiendo. Es como se está haciendo la transición hoy.</p>
+          </article>
+          <article class="card gl">
+            <span class="gl-emoji" aria-hidden="true">🚪</span>
+            <h3>SSH</h3>
+            <p>La puerta de servicio que usan los técnicos para administrar los servidores a distancia.</p>
+          </article>
+          <article class="card gl">
+            <span class="gl-emoji" aria-hidden="true">🧮</span>
+            <h3>Hash (SHA-256)</h3>
+            <p>Una huella digital de la información: sirve para comprobar que nada fue alterado. No cifra nada y es resistente.</p>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title">Preguntas frecuentes</h2>
+        <div class="faq">
+          <details class="card faq-item" open>
+            <summary>¿Ya existe una computadora cuántica capaz de romper el cifrado?</summary>
+            <p>No. Y nadie sabe con certeza cuándo va a existir. El problema es que la información que se graba hoy puede guardarse hasta ese día, y que cambiar los sistemas de una organización lleva años.</p>
+          </details>
+          <details class="card faq-item">
+            <summary>¿Tengo que cambiar todo?</summary>
+            <p>No. La urgencia está en la clave pública (RSA y curvas elípticas). El cifrado de datos con AES y las huellas con SHA-256 siguen siendo adecuados. Por eso el informe clasifica cada algoritmo y no los trata a todos igual.</p>
+          </details>
+          <details class="card faq-item">
+            <summary>¿El análisis toca o cambia algo en mi sitio?</summary>
+            <p>No. Solo observa lo que cualquier navegador ve al conectarse. Ninguna recomendación se aplica sola: las decide y las implementa tu equipo, si lo considera conveniente.</p>
+          </details>
+          <details class="card faq-item">
+            <summary>¿Qué significa el puntaje?</summary>
+            <p>Mide solo la parte de tu organización visible desde internet, según nuestra metodología. No refleja lo que pasa adentro (bases de datos, backups, sistemas internos) y no es una certificación oficial.</p>
+          </details>
+          <details class="card faq-item">
+            <summary>Mi sitio está detrás de un proveedor (Cloudflare, la nube). ¿Eso cambia algo?</summary>
+            <p>Sí. Parte de lo que vemos puede ser configuración del proveedor y no de tu servidor. Antes de cambiar nada, tu equipo tiene que verificar quién administra cada configuración.</p>
+          </details>
+          <details class="card faq-item">
+            <summary>¿Quién decide qué hacer con el informe?</summary>
+            <p>Siempre tu organización. El informe es orientativo: los resultados tienen que validarlos tu equipo técnico y, si corresponde, tu área legal. Ustedes deciden si aplican una recomendación, cuándo, o si la dejan para más adelante.</p>
+          </details>
+        </div>
+      </section>
+    </div>
+
+    <!-- ============================================================ METODOLOGÍA -->
+    <div class="view" data-view="metodologia" hidden>
+      <section class="page-head">
+        <p class="kicker">Metodología</p>
+        <h1>Cómo funciona y cómo se calcula el puntaje</h1>
+        <p class="lead">Transparencia total: qué miramos, cómo lo miramos y cuánto pesa cada cosa.</p>
+      </section>
+
+      <section>
+        <div class="how-grid">
+          <article class="card how">
+            <span class="how-n">01</span>
+            <h3>Saludo TLS 1.3 a medida</h3>
+            <p>Ofrecemos al servidor cada algoritmo poscuántico por separado (ML-KEM híbrido, ML-KEM puro, borradores Kyber) y registramos cuáles acepta realmente.</p>
+          </article>
+          <article class="card how">
+            <span class="how-n">02</span>
+            <h3>Revisión criptográfica clásica</h3>
+            <p>Versiones de TLS, secreto perfecto hacia adelante, cifrados simétricos, certificado, cadena de confianza y algoritmos de SSH.</p>
+          </article>
+          <article class="card how">
+            <span class="how-n">03</span>
+            <h3>Diagnóstico y plan</h3>
+            <p>Un puntaje de 0 a 100, el inventario de algoritmos clasificado por riesgo, hallazgos explicados en lenguaje claro y un plan ordenado por prioridad.</p>
+          </article>
+        </div>
+      </section>
+
+      <section>
+        <h2 class="section-title">Cómo se calcula el Quantum Readiness Score</h2>
+        <div class="card method">
+          <div id="method-rows" class="method-rows"></div>
+          <div class="grades">
+            <span class="g g-A">A · 85+ Preparado</span>
+            <span class="g g-B">B · 70+ En buen camino</span>
+            <span class="g g-C">C · 50+ Expuesto</span>
+            <span class="g g-D">D · 30+ Vulnerable</span>
+            <span class="g g-E">E · Crítico</span>
+          </div>
+          <p class="fine">El puntaje mide solo la superficie externa: no refleja el estado de la infraestructura interna de la organización. Las categorías que no aplican (por ejemplo, SSH no expuesto) se excluyen y el puntaje se normaliza. Un hallazgo crítico limita el puntaje a 49. El Quantum Readiness Score es un indicador propio de LCA ITECH basado en las publicaciones del NIST; no es una certificación oficial.</p>
+        </div>
+      </section>
+    </div>
+    <!-- ============================================================ LEGAL -->
+    <div class="view" data-view="legal" hidden>
+      <section class="page-head">
+        <p class="kicker">Transparencia</p>
+        <h1>Privacidad y términos de uso</h1>
+        <p class="lead">Qué datos tratamos, cuáles no, y las reglas para usar la herramienta.</p>
+      </section>
+
+      <section class="two-col legal">
+        <div class="card">
+          <h2 class="card-title">Política de privacidad</h2>
+          <h3>Qué datos usamos</h3>
+          <ul class="checks">
+            <li><b>El dominio que ingresás</b>, para analizarlo.</li>
+            <li><b>Tu dirección IP</b>, solo para limitar la cantidad de análisis por persona. Se usa en memoria y no se guarda en ningún archivo ni base de datos.</li>
+            <li><b>El resultado del análisis</b>, que se conserva en memoria hasta 10 minutos para no volver a conectarse al mismo sitio si alguien lo consulta de nuevo. Después se descarta.</li>
+          </ul>
+          <h3>Qué no hacemos</h3>
+          <ul class="crosses">
+            <li>No guardamos registros de quién analizó qué dominio.</li>
+            <li>No usamos cookies ni herramientas de seguimiento o de analítica.</li>
+            <li>No vendemos ni compartimos datos con terceros.</li>
+          </ul>
+          <h3>Servicios de terceros</h3>
+          <p>El sitio se aloja en <b>GitHub Pages</b> y el análisis se procesa en un servidor de LCA ITECH al que se llega a través de <b>Cloudflare</b>, que protege y entrega las conexiones como intermediario. Como cualquier servidor web, estos proveedores pueden registrar datos técnicos de la conexión, como la dirección IP. Las tipografías se cargan desde <b>Google Fonts</b>, por lo que tu navegador se conecta a servidores de Google para descargarlas.</p>
+          <h3>Tus derechos</h3>
+          <p>Como no almacenamos datos personales, no hay información tuya guardada para consultar, corregir o eliminar. Ante cualquier consulta sobre el tratamiento de datos (Ley 25.326), podés escribirnos.</p>
+          <p class="legal-contact" id="legal-contact"></p>
+        </div>
+
+        <div class="card">
+          <h2 class="card-title">Términos de uso</h2>
+          <ul class="checks">
+            <li><b>Analizá solo dominios propios</b> o de terceros que te hayan autorizado.</li>
+            <li>El análisis es <b>pasivo</b>: equivale a la conexión que hace un navegador al abrir el sitio. No intenta autenticarse, no explota vulnerabilidades y no modifica nada.</li>
+            <li>Los resultados son <b>orientativos</b>: requieren validación técnica y legal de la organización analizada. Ninguna recomendación se aplica automáticamente.</li>
+            <li>El Quantum Readiness Score es un <b>indicador propio</b> de LCA ITECH. No es una certificación oficial ni implica certificación del NIST.</li>
+            <li>El servicio se ofrece <b>sin garantías</b> de disponibilidad o exactitud. LCA ITECH no se responsabiliza por decisiones tomadas solo con base en este análisis.</li>
+            <li>Está prohibido el <b>uso automatizado o masivo</b>. Hay un límite de análisis por persona y podemos bloquear el acceso ante abusos.</li>
+          </ul>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div><span class="brand-lca">LCA ITECH</span> · Quantum Shield <span id="version"></span></div>
+    <div class="fine"><em>Protegé hoy la información que necesitás mantener segura mañana.</em><br>Informe orientativo: indicador propio, no certificación oficial. Ningún cambio se aplica automáticamente. Analizá solo dominios propios o con autorización.<br><a href="#/legal">Privacidad y términos de uso</a></div>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script src="/static/config.js"></script>
+  <script type="module" src="/static/app.js"></script>
+</body>
+</html>
