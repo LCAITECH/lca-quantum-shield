@@ -67,8 +67,11 @@ function startScan(raw) {
       `<li class="step pending" data-step="${id}"><span class="step-icon"></span><span>${label}</span><span class="step-detail"></span></li>`
   ).join("");
   window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
-  history.replaceState(null, "", `?d=${encodeURIComponent(target)}#/analizar`);
-  route();
+  if (currentView() !== "analizar") {
+    location.href = `/?d=${encodeURIComponent(target)}`; // el análisis vive en la portada
+    return;
+  }
+  history.replaceState(null, "", `/?d=${encodeURIComponent(target)}`);
 
   let finished = false;
   source = new EventSource(`${API}/api/scan/stream?target=${encodeURIComponent(target)}`);
@@ -278,7 +281,7 @@ function renderResults(r) {
     <div class="card">
       <div class="section-head"><h3>Reloj cuántico</h3><p>Hitos del NIST IR 8547. Nadie sabe cuándo llegará una computadora cuántica capaz; las migraciones llevan años.</p></div>
       ${timeline()}
-      <p class="fine">Las fechas del NIST rigen bajo sus estándares y guías; no son una prohibición legal mundial ni una predicción de cuándo llegará la computadora cuántica. <a href="#/por-que">Ver fuentes oficiales</a>.</p>
+      <p class="fine">Las fechas del NIST rigen bajo sus estándares y guías; no son una prohibición legal mundial ni una predicción de cuándo llegará la computadora cuántica. <a href="/por-que/">Ver fuentes oficiales</a>.</p>
     </div>
     </section>
 
@@ -610,7 +613,7 @@ function wireResults(el, r) {
     if (action === "new") {
       document.body.classList.remove("scanning");
       el.hidden = true;
-      history.replaceState(null, "", "/#/analizar");
+      history.replaceState(null, "", "/");
       $("#target").value = "";
       window.scrollTo({ top: 0, behavior: "smooth" });
       $("#target").focus();
@@ -650,16 +653,34 @@ function showTab(el, id, scroll) {
 
 // ------------------------------------------------------------- secciones
 
-const VIEWS = ["analizar", "por-que", "simple", "metodologia", "legal"];
+// Sección -> dirección real. Cada sección es una página propia (mejor para Google y para compartir).
+const PATHS = {
+  analizar: "/",
+  "por-que": "/por-que/",
+  simple: "/explicado-simple/",
+  casos: "/casos/",
+  metodologia: "/metodologia/",
+  legal: "/privacidad/",
+};
+const VIEWS = Object.keys(PATHS);
 let PUBLIC_MODE = false;
 const sshNotAnalyzed = (ssh) => (ssh?.status || "").startsWith("No se analiza en la versión pública");
 
+function currentView() {
+  const path = location.pathname.replace(/\/?$/, "/");
+  return VIEWS.find((v) => PATHS[v] === path) || "analizar";
+}
+
 function route() {
-  const wanted = (location.hash.match(/^#\/([\w-]+)/) || [])[1];
-  const view = VIEWS.includes(wanted) ? wanted : "analizar";
+  // Enlaces viejos con #/seccion (antes de tener páginas propias): llevar a la dirección real.
+  const legacy = (location.hash.match(/^#\/([\w-]+)/) || [])[1];
+  if (legacy && VIEWS.includes(legacy) && PATHS[legacy] !== location.pathname) {
+    location.replace(PATHS[legacy] + location.search);
+    return;
+  }
+  const view = currentView();
   $$("[data-view]").forEach((v) => (v.hidden = v.dataset.view !== view));
   $$("[data-nav]").forEach((a) => a.classList.toggle("active", a.dataset.nav === view));
-  window.scrollTo({ top: 0 });
 }
 
 function animateResults(el, r) {
@@ -849,9 +870,15 @@ $("#scan-form").addEventListener("submit", (e) => {
   startScan($("#target").value);
 });
 $$("[data-example]").forEach((b) => b.addEventListener("click", () => startScan(b.dataset.example)));
-$$("[data-focus-scan]").forEach((a) => a.addEventListener("click", () => setTimeout(() => $("#target").focus(), 60)));
+$$("[data-focus-scan]").forEach((a) =>
+  a.addEventListener("click", (e) => {
+    if (currentView() !== "analizar") return; // desde otra sección, navega a la portada
+    e.preventDefault();
+    window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
+    setTimeout(() => $("#target").focus(), 250);
+  })
+);
 
-addEventListener("hashchange", route);
 route();
 lattice();
 loadMethodology();

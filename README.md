@@ -37,14 +37,18 @@ LCA Quantum Shield **informa y recomienda, pero no ejecuta ningún cambio.** Cad
 
 ## Secciones del sitio
 
-Cada sección es una vista aparte, sin desplazamiento interminable:
+Cada sección es una página propia, con su dirección, título y descripción para buscadores:
 
-| Sección | Para qué |
-|---|---|
-| **Analizar** | El análisis y el informe, organizado en pestañas: Resumen, Inventario, Hallazgos, Plan de migración y Detalle técnico. El PDF incluye todas. |
-| **¿Por qué ahora?** | El riesgo explicado con el ejemplo de una clínica, a quién le importa más, la línea de tiempo oficial del NIST IR 8547 (final, octubre de 2026), lo que esas fechas **no** significan y enlaces a las fuentes oficiales. |
-| **Explicado simple** | Glosario con analogías (candado, buzón, documento de identidad) y preguntas frecuentes, para clientes sin formación técnica. |
-| **Metodología** | Cómo funciona el análisis y cómo se calcula el puntaje. |
+| Sección | Dirección | Para qué |
+|---|---|---|
+| **Analizar** | `/` | El análisis y el informe, organizado en pestañas: Resumen, Inventario, Hallazgos, Plan de migración y Detalle técnico. El PDF incluye todas. |
+| **¿Por qué ahora?** | `/por-que/` | El riesgo explicado con el ejemplo de una clínica, a quién le importa más, la línea de tiempo oficial del NIST IR 8547 (final, octubre de 2026), lo que esas fechas **no** significan y enlaces a las fuentes oficiales. |
+| **Explicado simple** | `/explicado-simple/` | Glosario con analogías (candado, buzón, documento de identidad) y preguntas frecuentes, para quien no es técnico. |
+| **Casos** | `/casos/` | Los tres servidores del laboratorio (notas E, C y A): qué tiene cada uno, qué encontró el análisis y qué cambia de uno a otro. |
+| **Metodología** | `/metodologia/` | Cómo funciona el análisis y cómo se calcula el puntaje. |
+| **Privacidad** | `/privacidad/` | Política de privacidad y términos de uso. |
+
+Al publicar, `tools/build_pages.py` genera una página por sección (con el contenido ya visible en el HTML, dirección canónica, vista previa para redes y datos estructurados), `sitemap.xml`, `robots.txt` y una página 404. La imagen para compartir se regenera con `python tools/make_og.py`.
 
 Además, cada hallazgo del informe trae una explicación **en palabras simples** antes del detalle técnico.
 

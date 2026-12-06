@@ -96,6 +96,17 @@ async def index():
     return FileResponse(WEB / "index.html")
 
 
+SECTIONS = ("por-que", "explicado-simple", "casos", "metodologia", "privacidad")
+
+
+@app.get("/{section}/", include_in_schema=False)
+async def section_page(section: str):
+    """Cada sección tiene su dirección; la interfaz elige qué mostrar según la ruta."""
+    if section not in SECTIONS:
+        raise HTTPException(status_code=404)
+    return FileResponse(WEB / "index.html")
+
+
 @app.get("/api/health")
 async def health():
     return {"status": "ok", "version": __version__, "public": PUBLIC, "contact": CONTACT or None}

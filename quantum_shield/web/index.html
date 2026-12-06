@@ -17,7 +17,7 @@
   <div class="glow glow-b" aria-hidden="true"></div>
 
   <header class="nav">
-    <a class="brand" href="#/analizar" aria-label="LCA Quantum Shield, inicio">
+    <a class="brand" href="/" aria-label="LCA Quantum Shield, inicio">
       <svg class="brand-mark" viewBox="0 0 32 32" aria-hidden="true">
         <defs>
           <linearGradient id="bm" x1="0" y1="0" x2="1" y2="1">
@@ -34,10 +34,11 @@
       <span class="brand-text"><span class="brand-lca">LCA</span> Quantum Shield</span>
     </a>
     <nav class="nav-links" aria-label="Secciones">
-      <a href="#/analizar" data-nav="analizar">Analizar</a>
-      <a href="#/por-que" data-nav="por-que">¿Por qué ahora?</a>
-      <a href="#/simple" data-nav="simple">Explicado simple</a>
-      <a href="#/metodologia" data-nav="metodologia">Metodología</a>
+      <a href="/" data-nav="analizar">Analizar</a>
+      <a href="/por-que/" data-nav="por-que">¿Por qué ahora?</a>
+      <a href="/explicado-simple/" data-nav="simple">Explicado simple</a>
+      <a href="/casos/" data-nav="casos">Casos</a>
+      <a href="/metodologia/" data-nav="metodologia">Metodología</a>
     </nav>
   </header>
 
@@ -69,9 +70,9 @@
           <li><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>Respaldado en documentación oficial del NIST</li>
         </ul>
         <div class="pillars">
-          <a class="pillar" href="#/analizar" data-focus-scan><b>Diagnóstico</b><span>Qué tan preparada está tu superficie externa</span></a>
-          <a class="pillar" href="#/simple"><b>Educación</b><span>Explicado para cualquiera, sin tecnicismos</span></a>
-          <a class="pillar" href="#/por-que"><b>Respaldo oficial</b><span>Fechas y fuentes del NIST, verificables</span></a>
+          <a class="pillar" href="/" data-focus-scan><b>Diagnóstico</b><span>Qué tan preparada está tu superficie externa</span></a>
+          <a class="pillar" href="/explicado-simple/"><b>Educación</b><span>Explicado para cualquiera, sin tecnicismos</span></a>
+          <a class="pillar" href="/por-que/"><b>Respaldo oficial</b><span>Fechas y fuentes del NIST, verificables</span></a>
         </div>
       </section>
 
@@ -246,7 +247,7 @@
           <h2>No vendemos miedo: explicamos una transición real</h2>
           <p>El primer paso es saber dónde estás parado. El análisis externo es gratuito y tarda segundos.</p>
         </div>
-        <a class="btn primary" href="#/analizar" data-focus-scan>Analizar mi dominio</a>
+        <a class="btn primary" href="/" data-focus-scan>Analizar mi dominio</a>
       </section>
     </div>
 
@@ -340,6 +341,78 @@
       </section>
     </div>
 
+    <!-- ============================================================ CASOS -->
+    <div class="view" data-view="casos" hidden>
+      <section class="page-head">
+        <p class="kicker">Laboratorio y casos de estudio</p>
+        <h1>Tres servidores, tres realidades</h1>
+        <p class="lead">Así se ve un servidor descuidado, uno bien configurado hoy y uno preparado para la era poscuántica. Son servidores reales de nuestro laboratorio, con nginx y OpenSSH de verdad, que usamos para comprobar que el análisis detecta lo que tiene que detectar.</p>
+      </section>
+
+      <section class="cases">
+        <article class="card case" style="--c:#fb5a78">
+          <div class="case-head">
+            <div class="case-grade"><b>E</b><span>4/100</span></div>
+            <div><p class="kicker">Caso 1</p><h2>El servidor olvidado</h2><p class="case-sub">El que sigue andando hace años y nadie toca.</p></div>
+          </div>
+          <div class="case-cols">
+            <div><h3>Qué tiene</h3><ul class="plainlist"><li>TLS 1.0, 1.1 y 1.2, sin TLS 1.3</li><li>Certificado RSA de 1024 bits firmado con SHA-1</li><li>Transporte de clave RSA como opción preferida</li><li>SSH con SHA-1 y 3DES</li></ul></div>
+            <div><h3>Qué encontró el análisis</h3><ul class="crosses"><li>4 hallazgos críticos: sin TLS 1.3, sin poscuántico, clave débil y sin secreto perfecto</li><li>5 algoritmos que ya están rotos hoy, sin computación cuántica</li></ul></div>
+          </div>
+          <div class="plain-box"><b>En palabras simples:</b> el problema de este servidor no es el futuro cuántico: ya es inseguro hoy. Antes de pensar en la migración poscuántica, hay que ponerlo al día.</div>
+        </article>
+
+        <article class="card case" style="--c:#facc15">
+          <div class="case-head">
+            <div class="case-grade"><b>C</b><span>52/100</span></div>
+            <div><p class="kicker">Caso 2</p><h2>El servidor prolijo de hoy</h2><p class="case-sub">El que pasaría cualquier auditoría clásica.</p></div>
+          </div>
+          <div class="case-cols">
+            <div><h3>Qué tiene</h3><ul class="plainlist"><li>TLS 1.2 y 1.3, sin versiones viejas</li><li>Certificado ECDSA P-256 de 90 días</li><li>Solo intercambios ECDHE, con secreto perfecto</li><li>SSH moderno, pero solo con algoritmos clásicos</li></ul></div>
+            <div><h3>Qué encontró el análisis</h3><ul class="checks"><li>Ningún algoritmo roto y ningún protocolo viejo</li></ul><ul class="crosses"><li>Sin intercambio de claves poscuántico, ni en la web ni en SSH</li></ul></div>
+          </div>
+          <div class="plain-box"><b>En palabras simples:</b> es el caso más común y el más engañoso. Hoy está bien protegido, pero lo que viaja por él se puede grabar ahora y descifrar mañana. Es exactamente lo que el NIST pide empezar a resolver.</div>
+        </article>
+
+        <article class="card case" style="--c:#34d399">
+          <div class="case-head">
+            <div class="case-grade"><b>A</b><span>97/100</span></div>
+            <div><p class="kicker">Caso 3</p><h2>El servidor preparado</h2><p class="case-sub">El mismo servidor prolijo, con software actualizado.</p></div>
+          </div>
+          <div class="case-cols">
+            <div><h3>Qué tiene</h3><ul class="plainlist"><li>OpenSSL 3.5 con intercambio híbrido X25519MLKEM768</li><li>OpenSSH 10 con mlkem768x25519-sha256</li><li>El resto, igual que el caso 2</li></ul></div>
+            <div><h3>Qué encontró el análisis</h3><ul class="checks"><li>Intercambio de claves poscuántico activo en la web y en SSH</li></ul><ul class="crosses"><li>La firma del certificado sigue siendo clásica: en la web pública todavía no hay alternativa poscuántica</li></ul></div>
+          </div>
+          <div class="plain-box"><b>En palabras simples:</b> pasar del caso 2 al caso 3 no requirió cambiar de proveedor ni rediseñar nada: alcanzó con actualizar el software y una línea de configuración. Esa es la buena noticia de la transición.</div>
+        </article>
+      </section>
+
+      <section class="two-col">
+        <div class="card">
+          <h2 class="card-title">Lo que nos enseñó el laboratorio</h2>
+          <ul class="checks">
+            <li>Probar contra servidores reales encontró dos fallas de nuestro propio análisis, que hacían ver mejor de lo que estaban a los servidores viejos. Las corregimos antes de publicar.</li>
+            <li>Las distribuciones Linux actuales ya no incluyen 3DES: hoy ese cifrado aparece sobre todo en equipos viejos, como firewalls, impresoras y appliances.</li>
+            <li>La diferencia entre un servidor «bien» y uno «preparado» suele ser solo la versión del software.</li>
+          </ul>
+        </div>
+        <div class="card">
+          <h2 class="card-title">Reproducilo vos mismo</h2>
+          <p class="section-sub">El laboratorio completo es público: tres contenedores Docker con estas configuraciones exactas y los resultados que el análisis debe obtener en cada uno. Cualquier especialista puede verificar que la herramienta hace lo que dice.</p>
+          <p class="fine">Las notas de esta página incluyen SSH, como en la auditoría interna. En el análisis público de dominios, SSH no se evalúa.</p>
+          <a class="btn" href="https://github.com/LCAITECH/lca-quantum-shield/tree/main/lab" target="_blank" rel="noopener noreferrer">Ver el laboratorio en GitHub ↗</a>
+        </div>
+      </section>
+
+      <section class="cta-band card">
+        <div>
+          <h2>¿Cuál de los tres es tu sitio?</h2>
+          <p>El análisis externo es gratuito y tarda segundos.</p>
+        </div>
+        <a class="btn primary" href="/" data-focus-scan>Analizar mi dominio</a>
+      </section>
+    </div>
+
     <!-- ============================================================ METODOLOGÍA -->
     <div class="view" data-view="metodologia" hidden>
       <section class="page-head">
@@ -430,7 +503,7 @@
 
   <footer class="footer">
     <div><span class="brand-lca">LCA ITECH</span> · Quantum Shield <span id="version"></span></div>
-    <div class="fine"><em>Protegé hoy la información que necesitás mantener segura mañana.</em><br>Informe orientativo: indicador propio, no certificación oficial. Ningún cambio se aplica automáticamente. Analizá solo dominios propios o con autorización.<br><a href="#/legal">Privacidad y términos de uso</a></div>
+    <div class="fine"><em>Protegé hoy la información que necesitás mantener segura mañana.</em><br>Informe orientativo: indicador propio, no certificación oficial. Ningún cambio se aplica automáticamente. Analizá solo dominios propios o con autorización.<br><a href="/privacidad/">Privacidad y términos de uso</a></div>
   </footer>
 
   <div id="toast" role="status" aria-live="polite"></div>

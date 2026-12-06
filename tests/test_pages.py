@@ -1,26 +1,82 @@
-"""Sitio estático para GitHub Pages."""
+"""Sitio estático para GitHub Pages: páginas, buscadores y redes."""
 
 import json
+import re
 import sys
 from pathlib import Path
+
+import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "tools"))
 import build_pages  # noqa: E402
 
+API = "https://quantum-api.ejemplo.com"
+BASE = "https://q.ejemplo.com"
 
-def test_genera_el_sitio_apuntando_a_la_api(tmp_path):
-    out = tmp_path / "site"
-    assert build_pages.main(["--api", "https://quantum-api.ejemplo.com/", "--dominio", "q.ejemplo.com",
-                             "--salida", str(out)]) == 0
-    html = (out / "index.html").read_text(encoding="utf-8")
-    assert "Content-Security-Policy" in html and "connect-src 'self' https://quantum-api.ejemplo.com;" in html
+
+@pytest.fixture(scope="module")
+def sitio(tmp_path_factory):
+    out = tmp_path_factory.mktemp("site")
+    assert build_pages.main(["--api", API + "/", "--dominio", "q.ejemplo.com", "--salida", str(out)]) == 0
+    return out
+
+
+def _html(sitio, ruta):
+    return (sitio / ruta.strip("/") / "index.html" if ruta != "/" else sitio / "index.html").read_text(encoding="utf-8")
+
+
+def _visibles(html):
+    return re.findall(r'<div class="view" data-view="([\w-]+)">', html)
+
+
+@pytest.mark.parametrize("vista,ruta,titulo,_desc", build_pages.PAGES)
+def test_cada_seccion_es_una_pagina_propia(sitio, vista, ruta, titulo, _desc):
+    html = _html(sitio, ruta)
+    assert f'<link rel="canonical" href="{BASE}{ruta}">' in html
+    assert f"<title>{titulo}</title>" in html.replace("&#x27;", "'")
+    assert html.count('<meta name="description"') == 1
+    assert _visibles(html) == [vista]  # solo su sección visible, para que los buscadores la lean sin JS
+    assert f'data-nav="{vista}" class="active"' in html or vista == "legal"
+    assert f'<meta property="og:image" content="{BASE}/static/og.png">' in html
+    ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S).group(1))
+    tipos = {n["@type"] for n in ld["@graph"]}
+    assert ("WebApplication" in tipos) if ruta == "/" else ("WebPage" in tipos)
+
+
+def test_titulos_y_descripciones_unicos():
+    assert len({p[2] for p in build_pages.PAGES}) == len(build_pages.PAGES)
+    assert len({p[3] for p in build_pages.PAGES}) == len(build_pages.PAGES)
+    for _, _, titulo, desc in build_pages.PAGES:
+        assert len(titulo) <= 90 and 70 <= len(desc) <= 230, titulo
+
+
+def test_csp_y_api(sitio):
+    html = _html(sitio, "/")
+    assert f"connect-src 'self' {API};" in html
     assert 'src="/static/config.js"' in html and 'src="/static/app.js"' in html
-    assert (out / "static" / "config.js").read_text(encoding="utf-8").strip().endswith('"https://quantum-api.ejemplo.com";')
-    info = json.loads((out / "static" / "site.json").read_text(encoding="utf-8"))
+    assert (sitio / "static" / "config.js").read_text(encoding="utf-8").strip().endswith(f'"{API}";')
+    info = json.loads((sitio / "static" / "site.json").read_text(encoding="utf-8"))
     assert info["public"] and len(info["methodology"]) == 6
-    assert (out / "CNAME").read_text().strip() == "q.ejemplo.com"
-    for f in ("app.js", "styles.css", "favicon.svg"):
-        assert (out / "static" / f).exists()
+    for f in ("app.js", "styles.css", "favicon.svg", "og.png"):
+        assert (sitio / "static" / f).exists()
+
+
+def test_sitemap_robots_404_y_dominio(sitio):
+    sitemap = (sitio / "sitemap.xml").read_text(encoding="utf-8")
+    assert sitemap.count("<url>") == len(build_pages.PAGES)
+    for _, ruta, _, _ in build_pages.PAGES:
+        assert f"<loc>{BASE}{ruta}</loc>" in sitemap
+    assert f"Sitemap: {BASE}/sitemap.xml" in (sitio / "robots.txt").read_text(encoding="utf-8")
+    pagina_404 = (sitio / "404.html").read_text(encoding="utf-8")
+    assert 'name="robots" content="noindex"' in pagina_404 and 'href="/casos/"' in pagina_404
+    assert (sitio / "CNAME").read_text().strip() == "q.ejemplo.com"
+
+
+def test_rutas_coinciden_con_la_interfaz():
+    """Las rutas del generador y las de app.js tienen que ser las mismas."""
+    app = (build_pages.WEB / "app.js").read_text(encoding="utf-8")
+    for vista, ruta, _, _ in build_pages.PAGES:
+        assert re.search(rf'"?{re.escape(vista)}"?:\s*"{re.escape(ruta)}"', app), vista
 
 
 def test_exige_https(tmp_path):
