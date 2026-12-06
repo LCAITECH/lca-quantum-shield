@@ -21,7 +21,6 @@ import os
 import re
 import shutil
 import sys
-from datetime import date
 from html import escape
 from pathlib import Path
 
@@ -35,35 +34,35 @@ PAGES = [
     (
         "analizar",
         "/",
-        "LCA Quantum Shield · ¿Tu sitio está preparado para la criptografía poscuántica?",
-        "Analizá gratis si tu dominio ya usa intercambio de claves poscuántico (ML-KEM): puntaje de 0 a 100, "
-        "inventario de algoritmos y plan de migración, en español y explicado para cualquiera.",
+        "Analizador de criptografía poscuántica · LCA Quantum Shield",
+        "Analizá gratis la preparación poscuántica de tu dominio. Verificá TLS y ML-KEM, consultá el inventario "
+        "criptográfico y obtené un informe orientativo en español.",
     ),
     (
         "por-que",
         "/por-que/",
-        "¿Por qué prepararse ya para la criptografía poscuántica? NIST IR 8547 en español",
+        "Migración a criptografía poscuántica: NIST IR 8547",
         "Cosechar ahora, descifrar después: qué dice el NIST IR 8547, la línea de tiempo oficial de 2030 y 2035, "
         "a quién afecta y qué no significan esas fechas. Con fuentes verificables.",
     ),
     (
         "simple",
         "/explicado-simple/",
-        "Criptografía poscuántica explicada simple · LCA Quantum Shield",
+        "Qué es la criptografía poscuántica · LCA Quantum Shield",
         "Qué es el cifrado, la clave pública, ML-KEM, el certificado digital y el intercambio híbrido, con "
         "analogías de la vida cotidiana y respuestas a las preguntas más frecuentes.",
     ),
     (
         "casos",
         "/casos/",
-        "Servidor viejo, actual y poscuántico: casos reales · LCA Quantum Shield",
+        "Criptografía poscuántica: 3 casos de laboratorio · LCA Quantum Shield",
         "Tres servidores de laboratorio con notas E, C y A: qué tiene cada uno, qué encontró el análisis y qué "
         "hace falta para pasar de un servidor bien configurado a uno preparado para la era cuántica.",
     ),
     (
         "metodologia",
         "/metodologia/",
-        "Metodología del Quantum Readiness Score · LCA Quantum Shield",
+        "Quantum Readiness Score: metodología · LCA Quantum Shield",
         "Cómo funciona el análisis de preparación poscuántica y cómo se calcula el puntaje: qué se mide, cuánto "
         "pesa cada categoría y por qué. Metodología abierta y auditable.",
     ),
@@ -75,13 +74,33 @@ PAGES = [
     ),
 ]
 
-_VIEW_DIV = re.compile(r'<div class="view" data-view="([\w-]+)"( hidden)?>')
+# La plantilla usa secciones de primer nivel, delimitadas por una sangría de cuatro espacios.
+_VIEW_DIV = re.compile(
+    r'^    <div class="view" data-view="([\w-]+)"(?: hidden)?>(.*?)^    </div>',
+    re.M | re.S,
+)
 
 
 def con_vista(html: str, vista: str) -> str:
-    """Deja visible solo la sección de esta página (y marca su entrada en el menú)."""
-    html = _VIEW_DIV.sub(lambda m: f'<div class="view" data-view="{m.group(1)}"{"" if m.group(1) == vista else " hidden"}>', html)
+    """Publica solo el contenido de la URL, sin duplicar las demás secciones."""
+    secciones = list(_VIEW_DIV.finditer(html))
+    if [m.group(1) for m in secciones] != [p[0] for p in PAGES]:
+        raise ValueError("Las secciones de la plantilla no coinciden con PAGES")
+    elegida = next(m for m in secciones if m.group(1) == vista)
+    contenido = f'    <div class="view" data-view="{vista}">{elegida.group(2)}    </div>'
+    html = html[:secciones[0].start()] + contenido + html[secciones[-1].end():]
     return html.replace(f'data-nav="{vista}">', f'data-nav="{vista}" class="active" aria-current="page">', 1)
+
+
+def metodologia_html(filas: list[dict]) -> str:
+    """Mismos datos y clases que el cliente, disponibles sin JavaScript."""
+    return "".join(
+        '<div class="m-row">'
+        f'<div><b>{escape(m["name"])}</b><small>{escape(m["what"])}</small></div>'
+        f'<div class="m-bar"><span style="width:{m["max"] / 35 * 100}%"></span></div>'
+        f'<div class="m-pts">{m["max"]}</div></div>'
+        for m in filas
+    )
 
 
 def datos_estructurados(base: str, ruta: str, titulo: str, descripcion: str) -> dict:
@@ -197,6 +216,18 @@ def main(argv: list[str] | None = None) -> int:
     (out / "static").mkdir(parents=True)
 
     plantilla = (WEB / "index.html").read_text(encoding="utf-8")
+    plantilla = plantilla.replace(
+        '<div id="method-rows" class="method-rows"></div>',
+        f'<div id="method-rows" class="method-rows">{metodologia_html(METHODOLOGY)}</div>',
+        1,
+    )
+    plantilla = plantilla.replace(
+        '<a href="/privacidad/">Privacidad y términos de uso</a>',
+        '<a href="/privacidad/">Privacidad y términos de uso</a> · '
+        '<a href="https://software.lcaitech.com/">LCA ITECH Software Solutions</a> · '
+        f'<a href="{REPO}">Código y documentación en GitHub</a>',
+        1,
+    )
     for vista, ruta, titulo, descripcion in PAGES:
         destino = out / ruta.strip("/") / "index.html" if ruta != "/" else out / "index.html"
         destino.parent.mkdir(parents=True, exist_ok=True)
@@ -210,9 +241,9 @@ def main(argv: list[str] | None = None) -> int:
     info = {"version": __version__, "public": True, "contact": args.contacto, "methodology": METHODOLOGY}
     (out / "static" / "site.json").write_text(json.dumps(info, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    hoy = date.today().isoformat()
+    # Sin lastmod: no hay fechas fiables por página; la fecha de build no equivale a un cambio de contenido.
     urls = "".join(
-        f"  <url><loc>{base}{ruta}</loc><lastmod>{hoy}</lastmod><priority>{'1.0' if ruta == '/' else '0.7'}</priority></url>\n"
+        f"  <url><loc>{base}{ruta}</loc></url>\n"
         for _, ruta, _, _ in PAGES
     )
     (out / "sitemap.xml").write_text(

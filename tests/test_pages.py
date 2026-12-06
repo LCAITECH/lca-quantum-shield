@@ -35,7 +35,12 @@ def test_cada_seccion_es_una_pagina_propia(sitio, vista, ruta, titulo, _desc):
     assert f'<link rel="canonical" href="{BASE}{ruta}">' in html
     assert f"<title>{titulo}</title>" in html.replace("&#x27;", "'")
     assert html.count('<meta name="description"') == 1
-    assert _visibles(html) == [vista]  # solo su sección visible, para que los buscadores la lean sin JS
+    assert _visibles(html) == [vista]
+    assert re.findall(r'<div class="view" data-view="([\w-]+)"', html) == [vista]
+    assert len(re.findall(r"<h1\b", html)) == 1
+    assert 'href="https://software.lcaitech.com/"' in html
+    assert 'href="https://github.com/LCAITECH/lca-quantum-shield"' in html
+    assert ('id="scan-form"' in html) == (ruta == "/")
     assert f'data-nav="{vista}" class="active"' in html or vista == "legal"
     assert f'<meta property="og:image" content="{BASE}/static/og.png">' in html
     assert "noindex" not in html and "nofollow" not in html  # las secciones siempre indexables
@@ -65,6 +70,7 @@ def test_csp_y_api(sitio):
 def test_sitemap_robots_404_y_dominio(sitio):
     sitemap = (sitio / "sitemap.xml").read_text(encoding="utf-8")
     assert sitemap.count("<url>") == len(build_pages.PAGES)
+    assert "<lastmod>" not in sitemap  # no confundir la fecha de build con modificación real
     for _, ruta, _, _ in build_pages.PAGES:
         assert f"<loc>{BASE}{ruta}</loc>" in sitemap
     robots = (sitio / "robots.txt").read_text(encoding="utf-8")
@@ -84,3 +90,19 @@ def test_rutas_coinciden_con_la_interfaz():
 
 def test_exige_https(tmp_path):
     assert build_pages.main(["--api", "http://inseguro.com", "--salida", str(tmp_path / "s")]) == 2
+
+
+def test_metodologia_disponible_en_html(sitio):
+    html = _html(sitio, "/metodologia/")
+    info = json.loads((sitio / "static" / "site.json").read_text(encoding="utf-8"))
+    assert html.count('class="m-row"') == len(info["methodology"])
+    for fila in info["methodology"]:
+        assert build_pages.escape(fila["name"]) in html
+        assert build_pages.escape(fila["what"]) in html
+
+
+def test_enlace_con_dominio_no_inicia_analisis(sitio):
+    app = (sitio / "static" / "app.js").read_text(encoding="utf-8")
+    assert 'if (initial) startScan(initial)' not in app
+    assert 'if (initial && currentView() === "analizar" && $("#target")) $("#target").value = initial;' in app
+    assert '$("#scan-form")?.addEventListener("submit"' in app

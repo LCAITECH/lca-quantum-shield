@@ -749,17 +749,19 @@ async function loadMethodology() {
   PUBLIC_MODE = Boolean(info.public);
   if (PUBLIC_MODE) STEPS.find((s) => s[0] === "ssh")[1] = "Servicio SSH (no se analiza en la versión pública)";
   const contact = $("#legal-contact");
-  contact.textContent = "";
-  if (info.contact) {
+  if (contact && info.contact) {
+    contact.textContent = "";
     const a = document.createElement("a");
     a.href = `mailto:${info.contact}`;
     a.textContent = info.contact;
     contact.append("Contacto: ", a);
-  } else {
+  } else if (contact) {
     contact.textContent = "Contacto: a través de los canales de LCA ITECH.";
   }
+  const methodRows = $("#method-rows");
+  if (!methodRows || !rows.length) return;
   try {
-    $("#method-rows").innerHTML = rows
+    methodRows.innerHTML = rows
       .map(
         (m) => `
       <div class="m-row">
@@ -865,7 +867,7 @@ function lattice() {
 
 // ---------------------------------------------------------------- inicio
 
-$("#scan-form").addEventListener("submit", (e) => {
+$("#scan-form")?.addEventListener("submit", (e) => {
   e.preventDefault();
   startScan($("#target").value);
 });
@@ -884,4 +886,5 @@ lattice();
 loadMethodology();
 
 const initial = new URLSearchParams(location.search).get("d");
-if (initial) startScan(initial);
+// Un enlace puede precargar un dominio, pero nunca iniciar un análisis sin acción del usuario.
+if (initial && currentView() === "analizar" && $("#target")) $("#target").value = initial;
