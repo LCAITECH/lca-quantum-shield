@@ -38,6 +38,7 @@ def test_cada_seccion_es_una_pagina_propia(sitio, vista, ruta, titulo, _desc):
     assert _visibles(html) == [vista]  # solo su sección visible, para que los buscadores la lean sin JS
     assert f'data-nav="{vista}" class="active"' in html or vista == "legal"
     assert f'<meta property="og:image" content="{BASE}/static/og.png">' in html
+    assert "noindex" not in html and "nofollow" not in html  # las secciones siempre indexables
     ld = json.loads(re.search(r'<script type="application/ld\+json">(.*?)</script>', html, re.S).group(1))
     tipos = {n["@type"] for n in ld["@graph"]}
     assert ("WebApplication" in tipos) if ruta == "/" else ("WebPage" in tipos)
@@ -66,7 +67,9 @@ def test_sitemap_robots_404_y_dominio(sitio):
     assert sitemap.count("<url>") == len(build_pages.PAGES)
     for _, ruta, _, _ in build_pages.PAGES:
         assert f"<loc>{BASE}{ruta}</loc>" in sitemap
-    assert f"Sitemap: {BASE}/sitemap.xml" in (sitio / "robots.txt").read_text(encoding="utf-8")
+    robots = (sitio / "robots.txt").read_text(encoding="utf-8")
+    assert f"Sitemap: {BASE}/sitemap.xml" in robots and "Allow: /" in robots
+    assert "Disallow" not in robots and "noindex" not in robots.lower()
     pagina_404 = (sitio / "404.html").read_text(encoding="utf-8")
     assert 'name="robots" content="noindex"' in pagina_404 and 'href="/casos/"' in pagina_404
     assert (sitio / "CNAME").read_text().strip() == "q.ejemplo.com"
