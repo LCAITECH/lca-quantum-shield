@@ -52,18 +52,30 @@
 
         <form id="scan-form" class="scan-box" autocomplete="off">
           <svg class="scan-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9S9.5 5.7 12 3z"/></svg>
-          <input id="target" name="target" type="text" inputmode="url" placeholder="tuempresa.com.ar" spellcheck="false" aria-label="Dominio a analizar">
+          <input id="target" name="target" type="text" inputmode="url" placeholder="tuempresa.com.ar" spellcheck="false" aria-label="Dominio a analizar" aria-describedby="scan-use-note">
           <button type="submit" id="scan-btn">
             <span>Analizar</span>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
           </button>
         </form>
-        <div class="examples">
-          Probá con
-          <button type="button" data-example="cloudflare.com">cloudflare.com</button>
-          <button type="button" data-example="github.com">github.com</button>
-          <button type="button" data-example="www.google.com">google.com</button>
-        </div>
+        <p class="examples" id="scan-use-note">Analizá únicamente dominios propios o con autorización expresa. <a href="/privacidad/">Términos de uso y privacidad</a>.</p>
+        <dialog id="scan-consent" class="scan-consent" aria-labelledby="scan-consent-title" aria-describedby="scan-consent-scope">
+          <form id="scan-consent-form" method="dialog">
+            <p class="kicker">Uso responsable</p>
+            <h2 id="scan-consent-title">Antes de analizar</h2>
+            <p>Dominio solicitado: <strong id="scan-consent-target"></strong></p>
+            <p id="scan-consent-scope">El diagnóstico público realiza conexiones externas para revisar TLS y criptografía del dominio. No intenta autenticarse, explotar vulnerabilidades ni modificar sistemas.</p>
+            <p>El informe es orientativo, no evalúa toda la infraestructura y no constituye una certificación oficial ni del NIST. Las recomendaciones requieren validación técnica y legal.</p>
+            <label class="scan-consent-check">
+              <input id="scan-consent-accept" type="checkbox" required>
+              <span>Confirmo que soy titular del dominio o cuento con autorización expresa para analizarlo. He leído y acepto los <a href="/privacidad/" target="_blank" rel="noopener noreferrer">términos de uso y la política de privacidad</a>.</span>
+            </label>
+            <div class="scan-consent-actions">
+              <button type="button" id="scan-consent-cancel" class="btn">Cancelar</button>
+              <button type="submit" id="scan-consent-confirm" class="btn primary" disabled>Aceptar y analizar</button>
+            </div>
+          </form>
+        </dialog>
         <ul class="trust">
           <li><svg viewBox="0 0 24 24"><path d="M12 3 5 6v5c0 4.5 3 8.5 7 10 4-1.5 7-5.5 7-10V6z"/></svg>Solo observa: no modifica nada</li>
           <li><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h10"/></svg>Informe en español, para técnicos y no técnicos</li>
@@ -489,7 +501,7 @@
         <div class="card">
           <h2 class="card-title">Términos de uso</h2>
           <ul class="checks">
-            <li><b>Analizá solo dominios propios</b> o de terceros que te hayan autorizado.</li>
+            <li><b>Analizá solo dominios propios</b> o de terceros que te hayan autorizado expresamente. Antes de cada análisis desde el sitio debés confirmar esta autorización y aceptar estos términos.</li>
             <li>El análisis es <b>pasivo</b>: equivale a la conexión que hace un navegador al abrir el sitio. No intenta autenticarse, no explota vulnerabilidades y no modifica nada.</li>
             <li>Los resultados son <b>orientativos</b>: requieren validación técnica y legal de la organización analizada. Ninguna recomendación se aplica automáticamente.</li>
             <li>El Quantum Readiness Score es un <b>indicador propio</b> de LCA ITECH. No es una certificación oficial ni implica certificación del NIST.</li>
