@@ -229,12 +229,13 @@ function renderResults(r) {
             <li>Certificado digital del sitio y su cadena de confianza</li>
             <li>Versiones de TLS y suites de cifrado</li>
             <li>Intercambio de claves poscuántico o híbrido</li>
-            <li>${r.public ? "SSH no: se analiza en la auditoría interna" : "Algoritmos del servicio SSH, si está expuesto"}</li>
+            ${r.public ? "" : "<li>Algoritmos del servicio SSH, si está expuesto</li>"}
           </ul>
         </div>
         <div class="scope-col unseen">
-          <h4>Lo que no se ve desde afuera</h4>
+          <h4>Lo que este análisis no revisa</h4>
           <ul>
+            ${r.public ? "<li>SSH: el sitio público no se conecta a ese puerto; se revisa en la auditoría interna</li>" : ""}
             <li>Bases de datos y servidores internos</li>
             <li>Cifrado de backups y discos</li>
             <li>VPN y comunicaciones entre sistemas</li>
@@ -392,8 +393,10 @@ function kpis(d) {
       : ["bad", ICONS.layers, "TLS 1.3", "No habilitado", "Bloquea la migración"]
   );
   if (c.available) {
-    const cls = c.days_left < 15 || c.trusted === false ? "bad" : "warn";
-    items.push([cls, ICONS.cert, "Certificado", keyDesc(c), `Vence en ${c.days_left} días · firma clásica`]);
+    const days = Math.min(c.days_left, c.alternate?.days_left ?? c.days_left);
+    const cls = days < 15 || c.trusted === false ? "bad" : "warn";
+    const keys = keyDesc(c) + (c.alternate ? ` + ${keyDesc(c.alternate)}` : "");
+    items.push([cls, ICONS.cert, c.alternate ? "Certificados" : "Certificado", keys, `Vence en ${days} días · firma clásica`]);
   } else {
     items.push(["neutral", ICONS.cert, "Certificado", "No disponible", ""]);
   }
@@ -476,6 +479,7 @@ function inventory(inv) {
         }</small></div>`
     )
     .join("");
+  const draft = (r) => r.status === "Borrador retirado";
   const rows = inv.rows
     .map(
       (r) => `
@@ -483,8 +487,8 @@ function inventory(inv) {
         <td><span class="mono inv-alg">${esc(r.algorithm)}</span>${r.note ? `<small>${esc(r.note)}</small>` : ""}</td>
         <td>${esc(r.function)}</td>
         <td><div class="inv-where">${r.where.map((w) => `<span class="chip">${esc(w)}</span>`).join("")}</div></td>
-        <td><span class="pill ${FAMILY_UI[r.family].cls}">${esc(r.status)}</span></td>
-        <td class="inv-prio inv-${r.family}">${esc(r.priority)}</td>
+        <td><span class="pill ${draft(r) ? "sev-medium" : FAMILY_UI[r.family].cls}">${esc(r.status)}</span></td>
+        <td class="inv-prio inv-${draft(r) ? "draft" : r.family}">${esc(r.priority)}</td>
       </tr>`
     )
     .join("");
@@ -593,6 +597,11 @@ function tech(d) {
         <dt>Vigencia</dt><dd>${esc(fmtDate(c.not_before, { dateStyle: "medium" }))} → ${esc(fmtDate(c.not_after, { dateStyle: "medium" }))} (${c.validity_days} días)</dd>
         <dt>Confianza</dt><dd>${c.trusted ? "Cadena válida" : esc(c.trust_error || "No verificada")}</dd>
         <dt>Nombres (SAN)</dt><dd>${c.san_count} ${c.sans?.length ? `· ${esc(c.sans.slice(0, 4).join(", "))}${c.san_count > 4 ? "…" : ""}` : ""}</dd>
+        ${
+          c.alternate
+            ? `<dt>Segundo certificado</dt><dd>${esc(keyDesc(c.alternate))} · ${esc(c.alternate.signature_algorithm)} · vence en ${c.alternate.days_left} días. Lo reciben los clientes que no admiten el primero.</dd>`
+            : ""
+        }
       </dl>
     </div>`
     : `<div class="tech-box"><h4>${ICONS.cert}Certificado</h4><p class="muted">${esc(c.error || "No disponible")}</p></div>`;

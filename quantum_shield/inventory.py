@@ -39,6 +39,9 @@ PQ_GROUPS = {
     "X25519Kyber768Draft00": ("Kyber-768 + X25519 (borrador)", "Borrador previo al estándar; los navegadores ya lo retiraron."),
 }
 
+DRAFT_ALGORITHM = PQ_GROUPS["X25519Kyber768Draft00"][0]
+DRAFT_STATUS = "Borrador retirado"
+
 SYMMETRIC = {
     "AES_128_GCM": "AES-128-GCM", "AES_256_GCM": "AES-256-GCM", "AES_128_CCM": "AES-128-CCM",
     "CHACHA20_POLY1305": "ChaCha20-Poly1305",
@@ -98,6 +101,15 @@ SSH_CIPHERS = {
 }
 
 
+def describe(algorithm: str, family: str) -> tuple[str, str]:
+    """(estado, prioridad) que se muestran para un algoritmo."""
+    if algorithm == DRAFT_ALGORITHM:  # es poscuántico, pero no es el estándar: no es a donde hay que llegar
+        return DRAFT_STATUS, "Reemplazar"
+    if family == "symmetric" and "128" in algorithm:
+        return "Resistente (margen reducido)", FAMILIES[family]["priority"]
+    return FAMILIES[family]["label"], FAMILIES[family]["priority"]
+
+
 class _Inventory:
     def __init__(self):
         self.rows: dict[str, dict] = {}
@@ -131,11 +143,7 @@ class _Inventory:
     def result(self) -> list[dict]:
         rows = list(self.rows.values())
         for r in rows:
-            fam = FAMILIES[r["family"]]
-            r["status"] = fam["label"]
-            r["priority"] = fam["priority"]
-            if r["family"] == "symmetric" and "128" in r["algorithm"]:
-                r["status"] = "Resistente (margen reducido)"
+            r["status"], r["priority"] = describe(r["algorithm"], r["family"])
         rows.sort(key=lambda r: (FAMILIES[r["family"]]["order"], r["function"], r["algorithm"]))
         return rows
 
@@ -194,12 +202,16 @@ def build_inventory(protocols: dict, pq: dict, cert: dict, ssh: dict) -> dict:
 
     # Certificado
     if cert.get("available"):
-        kt, bits, curve = cert.get("key_type"), cert.get("key_bits"), cert.get("curve")
-        name = f"RSA {bits}" if kt == "RSA" else f"{kt} {curve or ''}".strip()
-        fam = "broken" if kt in ("RSA", "DSA") and (bits or 0) < 2048 else "classic"
-        inv.add(name, SIG, fam, "Certificado")
-        if cert.get("signature_hash"):
-            inv.hash(cert["signature_hash"], "Firma del certificado")
+        certs = [(cert, "Certificado", "Firma del certificado")]
+        if cert.get("alternate"):
+            certs.append((cert["alternate"], "Segundo certificado", "Firma del segundo certificado"))
+        for c, where, where_hash in certs:
+            kt, bits, curve = c.get("key_type"), c.get("key_bits"), c.get("curve")
+            name = f"RSA {bits}" if kt == "RSA" else f"{kt} {curve or ''}".strip()
+            fam = "broken" if kt in ("RSA", "DSA") and (bits or 0) < 2048 else "classic"
+            inv.add(name, SIG, fam, where)
+            if c.get("signature_hash"):
+                inv.hash(c["signature_hash"], where_hash)
 
     # SSH
     if ssh.get("is_ssh"):

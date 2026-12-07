@@ -93,7 +93,7 @@ class _Server:
 
 
 class TLSServer(_Server):
-    def __init__(self, cert: tuple[str, str], min_v, max_v, ciphers: str, server_preference=True):
+    def __init__(self, cert: tuple[str, str], min_v, max_v, ciphers: str, server_preference=True, extra_cert=None):
         with warnings.catch_warnings():
             warnings.simplefilter("ignore", DeprecationWarning)
             ctx = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER)
@@ -105,6 +105,8 @@ class TLSServer(_Server):
             # defecto y los escenarios "viejo" y "actual" dependerían de la máquina.
             ctx.set_ecdh_curve("prime256v1")
             ctx.load_cert_chain(*cert)
+            if extra_cert:  # segundo certificado de otro tipo (ECDSA + RSA), como hacen nginx y las CDN
+                ctx.load_cert_chain(*extra_cert)
         self.ctx = ctx
         super().__init__()
 

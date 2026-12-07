@@ -165,6 +165,20 @@ def _legacy_any_version() -> ssl.SSLContext:
     return ctx
 
 
+def _alternate_certificate(ip: str, port: int, sni: str | None, main_der: bytes, key_type: str) -> dict | None:
+    """El otro certificado del servidor, si presenta uno distinto a quien solo admite el otro tipo de firma.
+
+    Muchos servidores y CDN tienen uno ECDSA y otro RSA. Se fuerza con TLS 1.2, donde las
+    suites dicen qué firma admite el cliente: en un servidor solo TLS 1.3 no se puede forzar.
+    """
+    auth = "aECDSA" if key_type == "RSA" else "aRSA"
+    try:
+        _, _, der = _handshake(ip, port, sni, _context(ssl.TLSVersion.TLSv1_2, f"{auth}:@SECLEVEL=0"))
+        return None if der is None or der == main_der else analyze_certificate(der)
+    except (ssl.SSLError, OSError, ValueError):
+        return None
+
+
 def probe_certificate(ip: str, port: int, sni: str | None) -> dict:
     der, error = None, None
     # Primero como un cliente moderno; si el servidor solo habla cifrados o versiones
@@ -179,6 +193,9 @@ def probe_certificate(ip: str, port: int, sni: str | None) -> dict:
         return {"available": False, "error": error}
     info = analyze_certificate(der)
     info["available"] = True
+    alternate = _alternate_certificate(ip, port, sni, der, info["key_type"])
+    if alternate:
+        info["alternate"] = alternate
 
     # Validación real de la cadena contra el almacén del sistema.
     trusted, trust_error = False, None

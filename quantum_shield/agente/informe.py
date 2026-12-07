@@ -5,6 +5,8 @@ from __future__ import annotations
 from datetime import datetime
 from html import escape
 
+from ..inventory import DRAFT_ALGORITHM
+
 SEV = {"critical": "Crítico", "high": "Alto", "medium": "Medio", "low": "Bajo", "ok": "Correcto"}
 FAM = {"broken": ("Roto hoy", "critical"), "classic": ("Vulnerable (Shor)", "high"), "symmetric": ("Resistente", "low"),
        "hash": ("Resistente", "low"), "pq": ("Poscuántico", "ok")}
@@ -120,13 +122,17 @@ def _fila_servicio(s: dict) -> str:
     )
 
 
+def _tono(fila: dict) -> str:
+    return "medium" if fila["algorithm"] == DRAFT_ALGORITHM else FAM[fila["family"]][1]
+
+
 def _fila_inventario(x: dict) -> str:
     nota = f"<br><span class='muted'>{_e(x['note'])}</span>" if x.get("note") else ""
     donde = _e("; ".join(x["where"][:6])) + (" …" if len(x["where"]) > 6 else "")
     return (
         f"<tr><td class='mono'>{_e(x['algorithm'])}{nota}</td><td>{_e(x['function'])}</td>"
         f"<td class='mono'>{donde}</td>"
-        f"<td><span class='pill s-{FAM[x['family']][1]}'>{_e(x['status'])}</span></td><td>{_e(x['priority'])}</td></tr>"
+        f"<td><span class='pill s-{_tono(x)}'>{_e(x['status'])}</span></td><td>{_e(x['priority'])}</td></tr>"
     )
 
 

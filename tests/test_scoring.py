@@ -195,3 +195,28 @@ def test_las_configuraciones_sugeridas_existen():
     for group in SNIPPETS.values():
         for s in group:
             assert s["label"] and s["code"] and s["lang"]
+
+
+def test_segundo_certificado_sano_no_cambia_el_puntaje():
+    sin = evaluate(b.protocols(), b.pq(), b.cert(), b.no_ssh())
+    con = evaluate(b.protocols(), b.pq(), {**b.cert(), "alternate": b.cert("RSA", 2048, None)}, b.no_ssh())
+    assert con["score"]["total"] == sin["score"]["total"] and ids(con) == ids(sin)
+    titulo = next(f["title"] for f in con["findings"] if f["id"] == "cert-classic-signature")
+    assert "ECDSA P-256 y RSA 2048 bits" in titulo
+
+
+@pytest.mark.parametrize(
+    "alternate,fid,severidad",
+    [
+        (dict(key_type="RSA", key_bits=1024, curve=None), "cert-weak-key", "critical"),
+        (dict(hash_="sha1"), "cert-weak-hash", "high"),
+        (dict(days_left=-3), "cert-expired", "critical"),
+        (dict(days_left=5), "cert-expiring", "high"),
+    ],
+)
+def test_problemas_del_segundo_certificado_no_quedan_ocultos(alternate, fid, severidad):
+    cert = {**b.cert(), "alternate": b.cert(**alternate)}
+    r = evaluate(b.protocols(), b.pq(), cert, b.no_ssh())
+    assert sev(r, fid) == severidad
+    assert [f["id"] for f in r["findings"]].count(fid) == 1
+    assert all(f["plain"] for f in r["findings"])

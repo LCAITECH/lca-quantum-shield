@@ -15,6 +15,7 @@ from labsim import FakePQResponder, FakeSSHServer, FakeTLS12Responder, TLSServer
 from quantum_shield.engine import run_scan
 from quantum_shield.scanner.legacy_probe import probe_weak_ciphers
 from quantum_shield.scanner.pq_probe import scan_pq
+from quantum_shield.scanner.tls_probe import probe_certificate
 
 
 def _scan(host, tls, ssh):
@@ -218,3 +219,30 @@ def test_sonda_poscuantica_contra_servidor_sin_mlkem(actual):
     groups = actual["details"]["pq"]["groups"]
     assert not any(g["supported"] for g in groups)
     assert all(g["outcome"] == "rejected" for g in groups)
+
+
+# ----------------------------------------------------- certificados duales
+
+
+@pytest.mark.parametrize("maxima", [ssl.TLSVersion.TLSv1_2, ssl.TLSVersion.TLSv1_3])
+def test_detecta_el_segundo_certificado(tmp_path, maxima):
+    ecdsa = make_cert(tmp_path, "dual.lab.test", "ecdsa", days=90)
+    (tmp_path / "rsa").mkdir()
+    rsa = make_cert(tmp_path / "rsa", "dual.lab.test", "rsa2048", days=90)
+    srv = TLSServer(ecdsa, ssl.TLSVersion.TLSv1_2, maxima,
+                    "ECDHE-ECDSA-AES128-GCM-SHA256:ECDHE-RSA-AES128-GCM-SHA256", extra_cert=rsa)
+    try:
+        c = probe_certificate("127.0.0.1", srv.port, "dual.lab.test")
+    finally:
+        srv.close()
+    assert {c["key_type"], c["alternate"]["key_type"]} == {"ECDSA", "RSA"}
+
+
+@pytest.mark.parametrize("tipo,suite", [("ecdsa", "ECDHE-ECDSA-AES128-GCM-SHA256"), ("rsa2048", "ECDHE-RSA-AES128-GCM-SHA256")])
+def test_con_un_solo_certificado_no_inventa_otro(tmp_path, tipo, suite):
+    srv = TLSServer(make_cert(tmp_path, "uno.lab.test", tipo, days=90), ssl.TLSVersion.TLSv1_2, ssl.TLSVersion.TLSv1_3, suite)
+    try:
+        c = probe_certificate("127.0.0.1", srv.port, "uno.lab.test")
+    finally:
+        srv.close()
+    assert c["available"] and "alternate" not in c

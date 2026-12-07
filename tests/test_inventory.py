@@ -93,3 +93,19 @@ def test_firma_rota_del_certificado_nunca_figura_como_resistente(hash_, nombre):
     filas = {r["algorithm"]: r for r in inv["rows"]}
     assert filas[nombre]["family"] == "broken"
     assert hash_ not in filas
+
+
+def test_el_borrador_kyber_no_figura_como_destino():
+    inv = build_inventory(b.protocols(), b.pq(supported=("X25519MLKEM768", "X25519Kyber768Draft00")), b.cert(), b.no_ssh())
+    filas = {r["algorithm"]: r for r in inv["rows"]}
+    borrador = filas["Kyber-768 + X25519 (borrador)"]
+    assert (borrador["status"], borrador["priority"]) == ("Borrador retirado", "Reemplazar")
+    assert filas["ML-KEM-768 + X25519"]["priority"] == "Destino"
+
+
+def test_el_segundo_certificado_entra_al_inventario():
+    cert = {**b.cert(), "alternate": b.cert("RSA", 2048, None)}
+    filas = {r["algorithm"]: r for r in build_inventory(b.protocols(), b.pq(), cert, b.no_ssh())["rows"]}
+    assert filas["ECDSA P-256"]["where"] == ["Certificado"]
+    assert filas["RSA 2048"]["where"] == ["Segundo certificado"]
+    assert "Firma del segundo certificado" in filas["SHA-256"]["where"]

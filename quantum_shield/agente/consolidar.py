@@ -19,7 +19,7 @@ import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
-from ..inventory import FAMILIES
+from ..inventory import FAMILIES, describe
 from ..scoring import SEVERITY_ORDER, grade_for
 from . import AGENT_VERSION
 
@@ -264,8 +264,7 @@ def _inventario(servidores: list[dict]) -> dict:
             if s["nombre"] not in fila["servidores"]:
                 fila["servidores"].append(s["nombre"])
     for fila in filas.values():
-        fila["status"] = FAMILIES[fila["family"]]["label"]
-        fila["priority"] = FAMILIES[fila["family"]]["priority"]
+        fila["status"], fila["priority"] = describe(fila["algorithm"], fila["family"])
     rows = sorted(filas.values(), key=lambda r: (FAMILIES[r["family"]]["order"], -len(r["servidores"]), r["algorithm"]))
     return {"rows": rows, "counts": {f: sum(1 for r in rows if r["family"] == f) for f in FAMILIES}}
 

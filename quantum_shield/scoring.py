@@ -211,6 +211,40 @@ def evaluate_ssh(ssh: dict) -> tuple[int | None, list[dict]]:
     return score, findings
 
 
+def _key_desc(cert: dict) -> str:
+    kt = cert.get("key_type")
+    return f"{kt} {cert.get('key_bits') or 0} bits" if kt == "RSA" else f"{kt} {cert.get('curve') or ''}".strip()
+
+
+def _alternate_findings(alt: dict) -> list[dict]:
+    """Problemas graves del segundo certificado.
+
+    No cambia los puntos (se calculan con el que recibe un cliente moderno), pero quien
+    solo admite ese certificado queda expuesto: tiene que aparecer.
+    """
+    kt, bits, days = alt.get("key_type"), alt.get("key_bits") or 0, alt.get("days_left", 999)
+    quien = "Lo reciben los clientes que no admiten el certificado principal."
+    out = []
+    if kt in ("RSA", "DSA") and bits < 2048:
+        out.append(_finding("cert-weak-key", "critical", "cert", f"Segundo certificado con clave {kt} débil ({bits} bits)",
+                            "La clave está por debajo del mínimo aceptado.", f"{quien} Es atacable con computación clásica.",
+                            "Reemitir ese certificado con ECDSA P-256 o RSA 3072, o retirarlo."))
+    if alt.get("signature_hash") in ("sha1", "md5"):
+        name = "SHA-1" if alt["signature_hash"] == "sha1" else "MD5"
+        out.append(_finding("cert-weak-hash", "high", "cert", f"Segundo certificado firmado con {name}",
+                            f"La firma de ese certificado usa {name}.", f"{quien} {name} se puede falsificar hoy.",
+                            "Reemitirlo con una firma SHA-256 o superior, o retirarlo."))
+    if days < 0:
+        out.append(_finding("cert-expired", "critical", "cert", "Segundo certificado vencido", f"Venció hace {-days} días.",
+                            f"{quien} Sus conexiones fallan o muestran advertencias.",
+                            "Renovarlo o retirarlo de la configuración.", "acme"))
+    elif days < 15:
+        out.append(_finding("cert-expiring", "high", "cert", f"El segundo certificado vence en {days} días",
+                            "La renovación es inminente.", f"{quien} Si no se renueva, sus conexiones van a fallar.",
+                            "Renovarlo ahora y automatizar la renovación.", "acme"))
+    return out
+
+
 def grade_for(total: int) -> tuple[str, str, str]:
     """(letra, etiqueta, frase) para un puntaje de 0 a 100."""
     g = next(g for g in GRADES if total >= g[0])
@@ -371,7 +405,8 @@ def evaluate(protocols: dict, pq: dict, cert: dict, ssh: dict) -> dict:
             score += 3
         cats["cert"]["score"] = score
 
-        key_desc = f"{kt} {bits} bits" if kt == "RSA" else f"{kt} {cert.get('curve') or ''}".strip()
+        alt = cert.get("alternate")
+        key_desc = _key_desc(cert) + (f" y {_key_desc(alt)}" if alt else "")
         findings.append(
             _finding(
                 "cert-classic-signature",
@@ -449,6 +484,9 @@ def evaluate(protocols: dict, pq: dict, cert: dict, ssh: dict) -> dict:
                     "acme",
                 )
             )
+        if alt:
+            present = {f["id"] for f in findings}
+            findings += [f for f in _alternate_findings(alt) if f["id"] not in present]
     else:
         cats["cert"]["applicable"] = False
 

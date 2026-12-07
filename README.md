@@ -114,7 +114,7 @@ Corre las pruebas del puntaje, del clasificador, de las sondas y un **laboratori
 | Intercambio de claves poscuántico | ClientHello TLS 1.3 armado a mano que ofrece cada grupo por separado (X25519MLKEM768, SecP256r1MLKEM768, SecP384r1MLKEM1024, ML-KEM puro, borrador Kyber) con `key_share` vacío. Si el servidor lo soporta, responde con un HelloRetryRequest. No requiere OpenSSL 3.5. | `quantum_shield/scanner/pq_probe.py` |
 | Protocolos y cifrados | TLS 1.0 a 1.3 y transporte de clave RSA (sin secreto perfecto hacia adelante) | `quantum_shield/scanner/tls_probe.py` |
 | Cifrados rotos | 3DES, RC4 y NULL con un ClientHello TLS 1.2 armado a mano, porque muchas compilaciones de OpenSSL ya no los traen | `quantum_shield/scanner/legacy_probe.py` |
-| Certificado | Tipo y tamaño de clave, firma, vigencia, validación de la cadena | `quantum_shield/scanner/tls_probe.py` |
+| Certificado | Tipo y tamaño de clave, firma, vigencia, validación de la cadena; si hay un segundo certificado (ECDSA y RSA), también se inventaría | `quantum_shield/scanner/tls_probe.py` |
 | SSH | Lee el KEXINIT del servidor, sin autenticarse: `mlkem768x25519-sha256`, `sntrup761x25519` y algoritmos obsoletos | `quantum_shield/scanner/ssh_probe.py` |
 
 Con lo que encuentran las sondas se arma el **inventario criptográfico detectado** (`quantum_shield/inventory.py`): cada algoritmo visto desde afuera, con su función (intercambio de claves, firma, cifrado, hash), dónde se detectó (TLS 1.3, TLS 1.2, certificado, SSH) y su familia de riesgo: roto hoy, vulnerable a Shor, resistente o poscuántico. Así, RSA-2048, AES-256 y SHA-256 no aparecen como igual de urgentes.

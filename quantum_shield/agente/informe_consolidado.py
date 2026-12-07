@@ -5,7 +5,7 @@ Todo texto que venga de los resultados pasa por _e(): son datos de otros equipos
 
 from __future__ import annotations
 
-from .informe import CSS, FAM, LOGO, NOTA_COLOR, SEV, _e
+from .informe import CSS, FAM, LOGO, NOTA_COLOR, SEV, _e, _tono
 
 MAX_SERVIDORES_POR_HALLAZGO = 40
 MAX_LUGARES = 4
@@ -79,7 +79,7 @@ def _fila_inventario(r: dict) -> str:
     nota = f"<br><span class='muted'>{_e(r['note'])}</span>" if r["note"] else ""
     return (
         f"<tr><td class='mono'>{_e(r['algorithm'])}{nota}</td><td>{_e(r['function'])}</td>"
-        f"<td><span class='pill s-{FAM[r['family']][1]}'>{_e(r['status'])}</span></td><td>{_e(r['priority'])}</td>"
+        f"<td><span class='pill s-{_tono(r)}'>{_e(r['status'])}</span></td><td>{_e(r['priority'])}</td>"
         f"<td><b>{len(r['servidores'])}</b></td><td class='mono'>{_recortar(r['servidores'], 8, ', ')}</td></tr>"
     )
 

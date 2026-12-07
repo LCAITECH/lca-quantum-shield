@@ -406,6 +406,7 @@ body.scanning .lead, body.scanning .trust, body.scanning .eyebrow { display: non
 .inv-table .inv-classic { color: var(--high); }
 .inv-table .inv-symmetric, .inv-table .inv-hash { color: var(--muted); }
 .inv-table .inv-pq { color: var(--ok); }
+.inv-table .inv-draft { color: var(--medium); }
 .inv-foot { margin: 14px 0 0; }
 
 /* Plan */

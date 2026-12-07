@@ -21,6 +21,9 @@ Hay dos componentes con versión propia: la **aplicación** (análisis externo, 
 - Un certificado firmado con SHA-1 figuraba en el inventario como «Resistente» y no generaba hallazgo.
 - Un certificado DSA de menos de 2048 bits no generaba hallazgo crítico.
 - Documentación que todavía daba el análisis sin límite de uso y la auditoría interna sin desarrollar.
+- Con certificados duales (ECDSA y RSA) el inventario mostraba solo uno. Ahora se muestran los dos, y el segundo genera un hallazgo si es débil, está vencido o por vencer, o firmado con SHA-1 o MD5.
+- El borrador Kyber figuraba con prioridad «Destino»; ahora aparece como «Borrador retirado» y «Reemplazar».
+- En el informe del sitio público, SSH aparecía con tilde dentro de «Lo que analizamos» aunque no se analiza.
 
 ## [0.1.0] - 2026-12-06 · Primera versión pública
 
