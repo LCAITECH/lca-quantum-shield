@@ -56,6 +56,7 @@ Además, cada hallazgo del informe trae una explicación **en palabras simples**
 
 | Documento | Contenido |
 |---|---|
+| [CHANGELOG.md](CHANGELOG.md) | Registro de cambios por versión |
 | [docs/ALCANCE-Y-AUTORIZACION.md](docs/ALCANCE-Y-AUTORIZACION.md) | Qué cubre cada tipo de análisis, cuándo hace falta autorización y la lista de control para auditorías internas |
 | [docs/ALGORITMOS.md](docs/ALGORITMOS.md) | Guía rápida de las familias de algoritmos y su riesgo frente a la computación cuántica |
 | [docs/AGENTE.md](docs/AGENTE.md) | Agente interno: cómo se usa, qué analiza, garantías de seguridad y limitaciones |
