@@ -2,6 +2,8 @@
 
 import json
 import re
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -106,3 +108,80 @@ def test_enlace_con_dominio_no_inicia_analisis(sitio):
     assert 'if (initial) startScan(initial)' not in app
     assert 'if (initial && currentView() === "analizar" && $("#target")) $("#target").value = initial;' in app
     assert '$("#scan-form")?.addEventListener("submit"' in app
+
+
+def test_aviso_previo_solo_en_analizador(sitio):
+    for _, ruta, _, _ in build_pages.PAGES:
+        html = _html(sitio, ruta)
+        assert ('id="scan-consent"' in html) == (ruta == "/")
+        if ruta == "/":
+            assert 'id="scan-consent-accept" type="checkbox" required' in html
+            assert 'id="scan-consent-confirm" class="btn primary" disabled' in html
+            assert 'autorización expresa' in html
+            assert 'no constituye una certificación oficial' in html
+            assert 'href="/privacidad/"' in html
+            assert 'data-example=' not in html
+
+
+def test_consentimiento_bloquea_solicitud_real(sitio):
+    node = shutil.which("node")
+    if not node:
+        pytest.skip("Node no está disponible para la prueba de comportamiento JS")
+    script = r"""
+const fs = require("node:fs");
+const vm = require("node:vm");
+const assert = require("node:assert/strict");
+const app = fs.readFileSync(process.argv[1], "utf8");
+const nodes = {};
+const get = (selector) => nodes[selector] ||= {
+  value: "", checked: false, disabled: false, open: false, style: {},
+  classList: {add() {}, remove() {}}, focus() {},
+  showModal() { this.open = true; }, close() { this.open = false; },
+  listeners: {}, addEventListener(name, fn) { this.listeners[name] = fn; }
+};
+let calls = 0;
+const sandbox = {
+  $: get, STEPS: [], reduceMotion: true, API: "https://api.example",
+  document: {body: {classList: {add() {}}}},
+  window: {scrollTo() {}}, history: {replaceState() {}},
+  EventSource: class { constructor() { calls++; } addEventListener() {} close() {} },
+};
+vm.createContext(sandbox);
+const scan = app.slice(app.indexOf("let source = null;"), app.indexOf("function updateStep("));
+const handlers = app.slice(app.indexOf('$("#scan-form")?.addEventListener("submit"'),
+                           app.indexOf('$$(\"[data-focus-scan]\")'));
+vm.runInContext(scan + "\n" + handlers, sandbox);
+const event = {preventDefault() {}};
+const run = (code) => vm.runInContext(code, sandbox);
+const open = (target) => {
+  get("#target").value = target;
+  get("#scan-form").listeners.submit(event);
+};
+const dialog = get("#scan-consent"), accept = get("#scan-consent-accept");
+open("example.com");
+assert.equal(dialog.open, true);
+assert.equal(accept.checked, false);
+assert.equal(get("#scan-consent-confirm").disabled, true);
+get("#scan-consent-form").listeners.submit(event);
+assert.equal(calls, 0);
+get("#scan-consent-cancel").listeners.click();
+assert.equal(dialog.open, false);
+run('startScan("example.com")');
+assert.equal(calls, 0);
+open("example.com");
+accept.checked = true;
+get("#scan-consent-accept").listeners.change({target: accept});
+assert.equal(get("#scan-consent-confirm").disabled, false);
+run('startScan("other.example")');
+assert.equal(calls, 0);
+get("#scan-consent-form").listeners.submit(event);
+assert.equal(calls, 1);
+assert.equal(dialog.open, false);
+assert.equal(accept.checked, false);
+get("#scan-btn").disabled = false;
+open("second.example");
+assert.equal(accept.checked, false);
+get("#scan-consent-form").listeners.submit(event);
+assert.equal(calls, 1);
+"""
+    subprocess.run([node, "-e", script, str(sitio / "static" / "app.js")], check=True, timeout=15)

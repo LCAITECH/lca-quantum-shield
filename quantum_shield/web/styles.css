@@ -144,6 +144,27 @@ main { width: min(1160px, 100% - 40px); margin: 0 auto; }
 }
 .examples button:hover { border-color: var(--teal); color: var(--teal); }
 
+#scan-use-note a { color: var(--teal); text-decoration: underline; }
+.scan-consent {
+  width: min(540px, calc(100% - 32px)); max-height: calc(100% - 32px);
+  overflow: auto; margin: auto; padding: 26px; text-align: left;
+  color: var(--text); background: var(--panel-solid); border: 1px solid var(--border-strong);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.scan-consent::backdrop { background: rgba(6, 10, 20, 0.82); }
+.scan-consent h2 { margin: 8px 0 14px; font: 600 25px var(--display); }
+.scan-consent p { color: var(--text-2); margin: 12px 0; line-height: 1.55; }
+#scan-consent-target { overflow-wrap: anywhere; color: var(--teal); }
+.scan-consent-check {
+  display: flex; gap: 12px; align-items: flex-start; padding: 14px;
+  border: 1px solid var(--border-strong); border-radius: var(--radius-sm);
+  font-size: 14px; line-height: 1.55; color: var(--text);
+}
+.scan-consent-check input { flex: none; width: 19px; height: 19px; margin: 2px 0 0; accent-color: var(--teal); }
+.scan-consent-check a { color: var(--teal); text-decoration: underline; }
+.scan-consent-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 10px; margin-top: 20px; }
+.scan-consent-actions button:disabled { opacity: 0.45; cursor: not-allowed; }
+
 .trust {
   list-style: none; padding: 0; margin: 48px 0 0;
   display: flex; justify-content: center; flex-wrap: wrap; gap: 12px 30px;

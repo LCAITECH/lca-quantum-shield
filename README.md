@@ -17,7 +17,7 @@ El código es abierto a propósito: en una herramienta de seguridad, la metodolo
 
 Esta versión es **LCA Shield External**: analiza solo lo que una empresa expone a internet.
 
-- **Ve:** el certificado del sitio, las versiones de TLS y sus suites de cifrado, el soporte de intercambio de claves poscuántico o híbrido, y los algoritmos del servicio SSH si está expuesto.
+- **Ve:** el certificado del sitio, las versiones de TLS y sus suites de cifrado y el soporte de intercambio de claves poscuántico o híbrido. El servicio público se limita a dominios y HTTPS (443); no analiza SSH. Las sondas SSH quedan para análisis autorizados fuera del modo público.
 - **No ve:** bases de datos, servidores internos, cifrado de backups y discos, VPN, comunicaciones entre sistemas, aplicaciones, librerías ni proveedores.
 
 Es como inspeccionar un edificio desde la calle: se evalúan puertas y ventanas, no las cajas fuertes. **Un 94/100 significa que los servicios externos analizados obtuvieron ese puntaje, no que la organización esté preparada en un 94 %.** La interfaz y el informe PDF lo aclaran en cada resultado.
@@ -142,9 +142,9 @@ El sitio público se publica en GitHub Pages y la API corre aparte, detrás de C
 
 ## Límites conocidos (MVP)
 
-- Analiza un host y su puerto (443 por defecto) más el puerto 22. No recorre subdominios ni registros MX.
-- Solo superficie externa: no hay todavía módulo de auditoría interna.
-- No tiene límite de uso ni autenticación: hay que agregar las dos cosas antes de publicarlo en internet.
+- El servicio público analiza un dominio por vez en el puerto 443; no recorre subdominios ni registros MX y no analiza SSH. El agente interno es independiente y requiere autorización expresa por escrito.
+- El modo público incluye límites configurables: 8 análisis no cacheados por IP cada 600 segundos, hasta 4 simultáneos y caché de 600 segundos por defecto. Rechaza destinos no permitidos y no necesita cuentas de usuario. Ver [deploy/README.md](deploy/README.md).
+- La interfaz exige aceptar los términos y confirmar la autorización del dominio antes de cada análisis. Esta confirmación es un control del frontend: no es autenticación de la API ni prueba independiente de titularidad o consentimiento del tercero.
 - La metodología y los diagnósticos deben validarse con especialistas en seguridad antes de comercializar el servicio.
 
 ## Seguridad

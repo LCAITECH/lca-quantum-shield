@@ -40,12 +40,15 @@ const ICONS = {
 };
 
 let source = null;
+let pendingScan = null;
 
 // ---------------------------------------------------------------- escaneo
 
-function startScan(raw) {
+function requestScan(raw) {
   const target = (raw || "").trim();
   const box = $("#scan-form");
+  const dialog = $("#scan-consent");
+  if (!box || !dialog || dialog.open || $("#scan-btn").disabled) return;
   if (!target) {
     box.classList.remove("shake");
     void box.offsetWidth;
@@ -53,6 +56,22 @@ function startScan(raw) {
     $("#target").focus();
     return;
   }
+  pendingScan = target;
+  $("#scan-consent-target").textContent = target;
+  $("#scan-consent-accept").checked = false;
+  $("#scan-consent-confirm").disabled = true;
+  dialog.showModal();
+}
+
+function startScan(raw) {
+  const target = (raw || "").trim();
+  const dialog = $("#scan-consent");
+  // Todas las solicitudes de análisis de la interfaz pasan por esta comprobación.
+  if (!target || target !== pendingScan || !dialog?.open || !$("#scan-consent-accept").checked) return;
+  pendingScan = null;
+  $("#scan-consent-accept").checked = false;
+  $("#scan-consent-confirm").disabled = true;
+  dialog.close();
   if (source) source.close();
   $("#target").value = target;
   $("#scan-btn").disabled = true;
@@ -67,10 +86,6 @@ function startScan(raw) {
       `<li class="step pending" data-step="${id}"><span class="step-icon"></span><span>${label}</span><span class="step-detail"></span></li>`
   ).join("");
   window.scrollTo({ top: 0, behavior: reduceMotion ? "auto" : "smooth" });
-  if (currentView() !== "analizar") {
-    location.href = `/?d=${encodeURIComponent(target)}`; // el análisis vive en la portada
-    return;
-  }
   history.replaceState(null, "", `/?d=${encodeURIComponent(target)}`);
 
   let finished = false;
@@ -869,9 +884,19 @@ function lattice() {
 
 $("#scan-form")?.addEventListener("submit", (e) => {
   e.preventDefault();
-  startScan($("#target").value);
+  requestScan($("#target").value);
 });
-$$("[data-example]").forEach((b) => b.addEventListener("click", () => startScan(b.dataset.example)));
+$("#scan-consent-accept")?.addEventListener("change", (e) => {
+  $("#scan-consent-confirm").disabled = !e.target.checked;
+});
+$("#scan-consent-cancel")?.addEventListener("click", () => {
+  pendingScan = null;
+  $("#scan-consent").close();
+});
+$("#scan-consent-form")?.addEventListener("submit", (e) => {
+  e.preventDefault();
+  startScan(pendingScan);
+});
 $$("[data-focus-scan]").forEach((a) =>
   a.addEventListener("click", (e) => {
     if (currentView() !== "analizar") return; // desde otra sección, navega a la portada
