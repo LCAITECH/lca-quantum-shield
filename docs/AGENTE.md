@@ -44,6 +44,31 @@ Opciones:
 
 El cliente revisa la carpeta y decide si la comparte, por un canal seguro.
 
+## Varios servidores: informe consolidado
+
+Cuando la auditoría abarca varios servidores, se juntan las carpetas que devuelve cada uno y se genera **un solo informe de la organización**. Se corre en la máquina de quien arma el informe (no en los servidores del cliente), desde una copia del proyecto:
+
+```powershell
+python -m quantum_shield.agente.consolidar CARPETA_CON_LOS_RESULTADOS --organizacion "Nombre" --salida CARPETA
+```
+
+Busca todos los `resultado.json` que haya adentro y deja `informe-consolidado.html` y `consolidado.json`:
+
+| Sección | Contenido |
+|---|---|
+| **Nota de la organización** | La de su servidor más débil, con el promedio y cuántos servidores hay de cada nota |
+| **Estado por servidor** | Ordenados del más débil al más preparado |
+| **Plan de migración** | En tres etapas, con la cantidad de servidores afectados por cada tema |
+| **Hallazgos** | Cada tema una sola vez, con todos los servidores y ubicaciones |
+| **Inventario** | Cada algoritmo y en cuántos servidores aparece |
+| **Certificados** | Ordenados por vencimiento; marca los que están compartidos entre servidores |
+| **Avisos** | Servidores relevados sin `sudo`, nombres repetidos y archivos rechazados |
+
+- No se conecta a nada ni envía nada.
+- Los archivos vienen de otros equipos: los que no tienen la forma esperada se rechazan (y se avisa), y todo su texto se escapa en el informe.
+- Dos resultados con el mismo nombre de servidor no se descartan solos: se numeran y se avisa, para que decida una persona.
+- El informe consolidado concentra datos de toda la infraestructura: compartirlo solo por un canal seguro.
+
 ## Qué analiza
 
 | Área | Qué mira |

@@ -6,7 +6,21 @@ Hay dos componentes con versión propia: la **aplicación** (análisis externo, 
 
 ## [Sin publicar]
 
-Nada todavía.
+### Agregado
+
+- **Informe consolidado de la organización:** junta los `resultado.json` de varios servidores en un solo informe, con la nota del servidor más débil, plan, hallazgos por servidor, inventario y certificados compartidos (`python -m quantum_shield.agente.consolidar`).
+
+### Cambiado
+
+- El sitio pide aceptar los términos y confirmar la autorización sobre el dominio antes de cada análisis; se quitaron los dominios de ejemplo de la portada.
+
+### Corregido
+
+- El informe PDF salía sin las explicaciones de los hallazgos (solo título y un recuadro vacío) y dejaba páginas casi en blanco.
+- Si no se podía comprobar el intercambio de claves poscuántico, el resultado podía ser 100/100, nota A y «ya negocia criptografía poscuántica». Ahora el máximo es 69 y se informa que quedó sin comprobar.
+- Un certificado firmado con SHA-1 figuraba en el inventario como «Resistente» y no generaba hallazgo.
+- Un certificado DSA de menos de 2048 bits no generaba hallazgo crítico.
+- Documentación que todavía daba el análisis sin límite de uso y la auditoría interna sin desarrollar.
 
 ## [0.1.0] - 2026-12-06 · Primera versión pública
 

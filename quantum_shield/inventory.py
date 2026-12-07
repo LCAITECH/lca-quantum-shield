@@ -46,7 +46,7 @@ SYMMETRIC = {
     "AES128": "AES-128-CBC", "AES256": "AES-256-CBC", "DES-CBC3": "3DES", "RC4": "RC4",
 }
 
-HASHES = {"SHA256": "SHA-256", "SHA384": "SHA-384", "SHA512": "SHA-512", "SHA": "SHA-1", "MD5": "MD5"}
+HASHES = {"SHA1": "SHA-1", "SHA224": "SHA-224", "SHA256": "SHA-256", "SHA384": "SHA-384", "SHA512": "SHA-512", "SHA": "SHA-1", "MD5": "MD5"}
 
 SSH_KEX = {
     "mlkem768x25519-sha256": ("ML-KEM-768 + X25519", "pq", "Híbrido estándar de OpenSSH (9.9+, por defecto desde 10.0)."),

@@ -13,6 +13,7 @@
       "pq-kex-missing": "critical",
       "rsa-kex-preferred": "critical",
       "cert-weak-key": "critical",
+      "cert-weak-hash": "high",
       "legacy-tls": "high",
       "cert-untrusted": "high",
       "ssh-pq-missing": "high",

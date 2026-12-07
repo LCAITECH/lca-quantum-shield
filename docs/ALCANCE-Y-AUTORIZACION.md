@@ -7,7 +7,7 @@
 | **Qué mira** | Lo que la empresa expone a internet | La infraestructura dentro de la red del cliente |
 | **Cómo** | Saludos TLS y SSH, igual que un navegador | Agente, escáner interno o acceso remoto controlado |
 | **Autorización** | Recomendada; obligatoria para uso comercial sobre terceros (ver abajo) | **Siempre expresa y por escrito**, antes de empezar |
-| **Estado** | Disponible (MVP) | Pendiente de desarrollo |
+| **Estado** | Disponible en [quantum.lcaitech.com](https://quantum.lcaitech.com) | Agente v1 para Linux disponible ([AGENTE.md](AGENTE.md)); sin validación independiente todavía |
 
 ## Análisis externo
 
@@ -81,4 +81,6 @@ En Argentina, acceder sin autorización a un sistema informático de acceso rest
 | Agente local | Programa instalado en cada servidor Windows o Linux | Monitoreo continuo (nivel Enterprise) |
 | Auditoría remota | Acceso por VPN con credenciales de permisos limitados | Clientes en otras ciudades |
 
-¿Por qué no empezar por el agente? Instalar software permanente en los servidores de un banco requiere aprobaciones de seguridad que pueden llevar meses. Una herramienta que se ejecuta una vez y no queda instalada es más fácil de aprobar y alcanza para el primer informe interno. El agente tiene sentido después, cuando el cliente contrata el monitoreo continuo.
+El **«agente interno» v1** que ya está disponible es la primera de estas modalidades, el escáner portátil: se ejecuta una vez y no queda instalado.
+
+¿Por qué no empezar por un agente instalado? Instalar software permanente en los servidores de un banco requiere aprobaciones de seguridad que pueden llevar meses. Una herramienta que se ejecuta una vez y no queda instalada es más fácil de aprobar y alcanza para el primer informe interno. El agente instalado tiene sentido después, cuando el cliente contrata el monitoreo continuo.

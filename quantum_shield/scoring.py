@@ -47,6 +47,9 @@ METHODOLOGY = [
     },
 ]
 
+# Tope cuando no se pudo comprobar el intercambio poscuántico: como máximo, nota C.
+INCONCLUSIVE_CAP = 69
+
 GRADES = [
     (85, "A", "Preparado", "Tu superficie externa ya negocia criptografía poscuántica."),
     (70, "B", "En buen camino", "La base es sólida; faltan pasos puntuales para la transición."),
@@ -128,6 +131,7 @@ PLAIN = {
     "cuánticas podrían falsificar. Hoy no existe un reemplazo disponible en internet: lo importante es estar en condiciones "
     "de cambiarlo rápido cuando exista.",
     "cert-weak-key": "La firma del certificado es demasiado débil incluso para las computadoras actuales.",
+    "cert-weak-hash": "El certificado está firmado con un método antiguo que hoy ya se puede falsificar.",
     "cert-untrusted": "Los navegadores no confían en el certificado del sitio: sus visitantes pueden ver advertencias de "
     "seguridad.",
     "cert-expired": "El certificado del sitio venció: los visitantes ven advertencias o no pueden entrar.",
@@ -382,16 +386,29 @@ def evaluate(protocols: dict, pq: dict, cert: dict, ssh: dict) -> dict:
                 "En la PKI interna ya se puede empezar a probar ML-DSA.",
             )
         )
-        if kt == "RSA" and bits < 2048:
+        if kt in ("RSA", "DSA") and bits < 2048:
             findings.append(
                 _finding(
                     "cert-weak-key",
                     "critical",
                     "cert",
-                    f"Clave RSA débil ({bits} bits)",
+                    f"Clave {kt} débil ({bits} bits)",
                     "La clave del certificado está por debajo del mínimo aceptado.",
                     "Es atacable con computación clásica, no hace falta esperar a la cuántica.",
                     "Reemitir el certificado con ECDSA P-256 o RSA 3072.",
+                )
+            )
+        if cert.get("signature_hash") in ("sha1", "md5"):
+            name = "SHA-1" if cert["signature_hash"] == "sha1" else "MD5"
+            findings.append(
+                _finding(
+                    "cert-weak-hash",
+                    "high",
+                    "cert",
+                    f"Certificado firmado con {name}",
+                    f"La firma del certificado usa {name}.",
+                    f"{name} tiene colisiones prácticas: se puede falsificar hoy, sin computadora cuántica.",
+                    "Reemitir el certificado con una firma SHA-256 o superior.",
                 )
             )
         if cert.get("trusted") is False:  # None = no se pudo verificar (sin nombre de host)
@@ -468,16 +485,26 @@ def evaluate(protocols: dict, pq: dict, cert: dict, ssh: dict) -> dict:
     total = round(100 * got / maximum)
     if any(f["severity"] == "critical" for f in findings):
         total = min(total, 49)  # un problema crítico no puede quedar en zona verde
+    unverified = bool(pq.get("inconclusive"))
+    if unverified:
+        total = min(total, INCONCLUSIVE_CAP)  # sin comprobar el control principal no hay «preparado»
 
     grade = next(g for g in GRADES if total >= g[0])
+    label, headline = grade[2], grade[3]
+    if unverified:
+        label = "Sin comprobar" if total >= 50 else label
+        headline = (
+            "No se pudo comprobar el intercambio de claves poscuántico, que es el punto más importante: "
+            "el puntaje cubre solo el resto."
+        )
     findings.sort(key=lambda f: SEVERITY_ORDER[f["severity"]])
 
     return {
         "score": {
             "total": total,
             "grade": grade[1],
-            "label": grade[2],
-            "headline": grade[3],
+            "label": label,
+            "headline": headline,
             "categories": [
                 {k: c[k] for k in ("id", "name", "score", "max", "applicable", "what")} for c in cats.values()
             ],
@@ -490,7 +517,9 @@ def evaluate(protocols: dict, pq: dict, cert: dict, ssh: dict) -> dict:
 
 
 def _summary(pq: dict, findings: list[dict], ssh: dict) -> str:
-    if pq.get("hybrid_supported"):
+    if pq.get("inconclusive"):
+        first = "No pudimos comprobar si el servidor ofrece intercambio de claves poscuántico: conviene verificarlo con el equipo técnico."
+    elif pq.get("hybrid_supported"):
         first = "El servidor ya negocia intercambio de claves híbrido poscuántico: el tráfico con navegadores modernos está protegido contra «cosechar ahora, descifrar después»."
     else:
         first = "El servidor todavía no ofrece intercambio de claves poscuántico: el tráfico cifrado de hoy podría almacenarse y descifrarse cuando existan computadoras cuánticas capaces."

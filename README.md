@@ -15,7 +15,7 @@ El código es abierto a propósito: en una herramienta de seguridad, la metodolo
 
 ## Alcance: qué mide y qué no
 
-Esta versión es **LCA Shield External**: analiza solo lo que una empresa expone a internet.
+El análisis web es **LCA Shield External**: mira solo lo que una empresa expone a internet. Lo de adentro lo cubre el [agente interno](#agente-interno), con autorización escrita.
 
 - **Ve:** el certificado del sitio, las versiones de TLS y sus suites de cifrado y el soporte de intercambio de claves poscuántico o híbrido. El servicio público se limita a dominios y HTTPS (443); no analiza SSH. Las sondas SSH quedan para análisis autorizados fuera del modo público.
 - **No ve:** bases de datos, servidores internos, cifrado de backups y discos, VPN, comunicaciones entre sistemas, aplicaciones, librerías ni proveedores.
@@ -90,6 +90,12 @@ python tools/build_agente.py      # genera dist/lca-agente.pyz
 sudo python3 lca-agente.pyz       # en el servidor del cliente
 ```
 
+Con varios servidores, sus resultados se juntan en un informe de la organización:
+
+```powershell
+python -m quantum_shield.agente.consolidar CARPETA_CON_LOS_RESULTADOS --organizacion "Nombre"
+```
+
 Detalle, garantías y limitaciones en [docs/AGENTE.md](docs/AGENTE.md).
 
 ## Pruebas y laboratorio
@@ -126,7 +132,7 @@ El análisis es **pasivo**: equivale a los primeros mensajes que envía cualquie
 | Secreto perfecto hacia adelante | 10 |
 | Cifrado simétrico | 5 |
 
-Las categorías que no aplican se excluyen y el total se normaliza. Un hallazgo crítico limita el puntaje a 49. Escala: A ≥ 85, B ≥ 70, C ≥ 50, D ≥ 30, E < 30. Detalle en `quantum_shield/scoring.py`.
+Las categorías que no aplican se excluyen y el total se normaliza. Un hallazgo crítico limita el puntaje a 49 y, si no se puede comprobar el intercambio de claves poscuántico, el máximo es 69. Escala: A ≥ 85, B ≥ 70, C ≥ 50, D ≥ 30, E < 30. Detalle en `quantum_shield/scoring.py`.
 
 Los pesos reflejan la urgencia de cada familia de algoritmos: RSA y ECC (clave pública) pesan mucho más que AES o SHA-256, que la computación cuántica debilita mucho menos. Ver [docs/ALGORITMOS.md](docs/ALGORITMOS.md).
 
@@ -140,11 +146,13 @@ Los pesos reflejan la urgencia de cada familia de algoritmos: RSA y ECC (clave p
 
 El sitio público se publica en GitHub Pages y la API corre aparte, detrás de Cloudflare: ver [deploy/README.md](deploy/README.md).
 
-## Límites conocidos (MVP)
+## Límites conocidos
 
 - El servicio público analiza un dominio por vez en el puerto 443; no recorre subdominios ni registros MX y no analiza SSH. El agente interno es independiente y requiere autorización expresa por escrito.
 - El modo público incluye límites configurables: 8 análisis no cacheados por IP cada 600 segundos, hasta 4 simultáneos y caché de 600 segundos por defecto. Rechaza destinos no permitidos y no necesita cuentas de usuario. Ver [deploy/README.md](deploy/README.md).
 - La interfaz exige aceptar los términos y confirmar la autorización del dominio antes de cada análisis. Esta confirmación es un control del frontend: no es autenticación de la API ni prueba independiente de titularidad o consentimiento del tercero.
+- Del análisis externo, lo que todavía no se mira: usa solo la primera dirección IP que resuelve, no prueba SSLv2 ni SSLv3, no mide el tamaño de los grupos DHE y del certificado analiza solo el del servidor, no la cadena.
+- El agente interno (v1) es solo para Linux. Ver [lo que todavía no cubre](docs/AGENTE.md#lo-que-todavía-no-cubre-versión-1).
 - La metodología y los diagnósticos deben validarse con especialistas en seguridad antes de comercializar el servicio.
 
 ## Seguridad

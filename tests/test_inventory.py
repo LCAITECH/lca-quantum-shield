@@ -84,3 +84,12 @@ def test_orden_de_urgencia():
 def test_contadores_coinciden_con_filas():
     inv = build_inventory(b.protocols(), b.pq(), b.cert(), b.ssh())
     assert sum(inv["counts"].values()) == len(inv["rows"])
+
+
+@pytest.mark.parametrize("hash_,nombre", [("sha1", "SHA-1"), ("md5", "MD5")])
+def test_firma_rota_del_certificado_nunca_figura_como_resistente(hash_, nombre):
+    """El certificado nombra el hash en minúsculas ("sha1"): antes quedaba como «Resistente»."""
+    inv = build_inventory(b.protocols(), b.pq(), b.cert(hash_=hash_), b.no_ssh())
+    filas = {r["algorithm"]: r for r in inv["rows"]}
+    assert filas[nombre]["family"] == "broken"
+    assert hash_ not in filas

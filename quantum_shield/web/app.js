@@ -271,7 +271,7 @@ function renderResults(r) {
     <section class="pane" data-pane="hallazgos">
     <h2 class="print-only pane-title">Hallazgos</h2>
     <div class="card">
-      <div class="section-head"><h3>Hallazgos</h3><p>Ordenados por prioridad. Tocá cada uno para ver la explicación simple, por qué importa y qué recomendamos evaluar.</p></div>
+      <div class="section-head"><h3>Hallazgos</h3><p>Ordenados por prioridad.<span class="no-print"> Tocá cada uno para ver la explicación simple, por qué importa y qué recomendamos evaluar.</span></p></div>
       <div class="findings">${r.findings.map(finding).join("")}</div>
     </div>
     </section>

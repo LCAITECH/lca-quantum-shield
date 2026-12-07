@@ -60,6 +60,25 @@ def test_sondas_sin_respuesta_no_penalizan():
     assert "pq-inconclusive" in ids(r)
 
 
+def test_sin_comprobar_lo_poscuantico_nunca_dice_preparado():
+    r = evaluate(b.protocols(), b.pq(supported=(), inconclusive=True), b.cert(), b.no_ssh())
+    assert (r["score"]["total"], r["score"]["grade"], r["score"]["label"]) == (69, "C", "Sin comprobar")
+    assert "No se pudo comprobar" in r["score"]["headline"]
+    assert r["summary"].startswith("No pudimos comprobar")
+
+
+@pytest.mark.parametrize("hash_", ["sha1", "md5"])
+def test_certificado_con_firma_rota_es_hallazgo(hash_):
+    r = evaluate(b.protocols(), b.pq(), b.cert(hash_=hash_), b.no_ssh())
+    assert sev(r, "cert-weak-hash") == "high"
+
+
+def test_clave_dsa_corta_es_critica():
+    r = evaluate(b.protocols(), b.pq(), b.cert("DSA", 1024, None), b.no_ssh())
+    assert sev(r, "cert-weak-key") == "critical"
+    assert r["score"]["total"] <= 49
+
+
 def test_servidor_que_prefiere_clasico_teniendo_hibrido():
     r = evaluate(b.protocols(), b.pq(modern_choice="x25519"), b.cert(), b.no_ssh())
     assert sev(r, "pq-not-preferred") == "low"

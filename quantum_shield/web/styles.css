@@ -741,11 +741,16 @@ button.pill { font-family: inherit; cursor: pointer; }
   main { width: 100%; }
   .print-only { display: block; }
   .results { gap: 14px; margin: 0; }
-  .results > * { animation: none !important; }
-  .card { box-shadow: none; backdrop-filter: none; background: #fff; padding: 18px; break-inside: avoid; }
-  .pane { display: grid !important; gap: 14px; }
-  .pane + .pane, .pane + .notice { margin-top: 6px; }
+  /* Sin animaciones en todo el informe: al imprimir vuelven a empezar y el contenido sale invisible. */
+  .results, .results * { animation: none !important; transition: none !important; }
+  .card { box-shadow: none; backdrop-filter: none; background: #fff; padding: 18px; }
+  .score-card, .summary-card { break-inside: avoid; }
+  /* En bloque (no grilla) para que las secciones largas se repartan bien entre páginas. */
+  .pane, .findings { display: block !important; }
+  .pane > * + *, .finding + .finding { margin-top: 14px; }
+  .pane + .pane, .pane + .notice { margin-top: 14px; }
   .pane-title { font: 600 17px var(--display); margin: 8px 0 0; padding-bottom: 6px; border-bottom: 1px solid var(--border); }
+  .pane-title, .card-title, .section-head { break-after: avoid; }
   .link-btn, .tabs { display: none !important; }
   .notice { background: #fffbea; border-color: #e9d27a; break-inside: avoid; }
   .plain { background: #eefaf7; }
