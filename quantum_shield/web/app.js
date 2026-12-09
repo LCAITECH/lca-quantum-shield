@@ -101,7 +101,8 @@ function startScan(raw) {
   source.addEventListener("failure", (e) => {
     finished = true;
     source.close();
-    showError(JSON.parse(e.data).message);
+    const failure = JSON.parse(e.data);
+    showError(failure.message, failure.suggestion);
   });
   source.onerror = () => {
     if (finished) return;
@@ -126,10 +127,14 @@ function updateStep({ step, status, detail }) {
   $("#p-bar").style.width = `${Math.max(4, (done / STEPS.length) * 100)}%`;
 }
 
-function showError(msg) {
+function showError(msg, suggestion) {
   $("#scan-btn").disabled = false;
   $("#progress").hidden = true;
   $("#error-msg").textContent = msg;
+  const other = $("#error-suggest");
+  other.hidden = !suggestion;
+  other.dataset.target = suggestion || "";
+  other.textContent = suggestion ? `Analizar ${suggestion}` : "";
   $("#error").hidden = false;
 }
 
@@ -895,6 +900,8 @@ $("#scan-form")?.addEventListener("submit", (e) => {
   e.preventDefault();
   requestScan($("#target").value);
 });
+// El otro dominio pasa por el mismo aviso: hay que confirmar la autorización para ese nombre.
+$("#error-suggest")?.addEventListener("click", (e) => requestScan(e.currentTarget.dataset.target));
 $("#scan-consent-accept")?.addEventListener("change", (e) => {
   $("#scan-consent-confirm").disabled = !e.target.checked;
 });

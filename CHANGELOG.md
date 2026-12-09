@@ -12,6 +12,7 @@ Hay dos componentes con versión propia: la **aplicación** (análisis externo, 
 
 ### Cambiado
 
+- Cuando un nombre no está publicado en internet (por ejemplo, el portal de un Wi-Fi), el sitio lo explica en lugar de decir que no existe, y ofrece analizar el dominio principal (con el mismo aviso de autorización).
 - El sitio pide aceptar los términos y confirmar la autorización sobre el dominio antes de cada análisis; se quitaron los dominios de ejemplo de la portada.
 
 ### Corregido
@@ -24,6 +25,7 @@ Hay dos componentes con versión propia: la **aplicación** (análisis externo, 
 - Con certificados duales (ECDSA y RSA) el inventario mostraba solo uno. Ahora se muestran los dos, y el segundo genera un hallazgo si es débil, está vencido o por vencer, o firmado con SHA-1 o MD5.
 - El borrador Kyber figuraba con prioridad «Destino»; ahora aparece como «Borrador retirado» y «Reemplazar».
 - En el informe del sitio público, SSH aparecía con tilde dentro de «Lo que analizamos» aunque no se analiza.
+- Un dominio que apunta a una dirección interna mostraba al público un mensaje pensado para programadores.
 
 ## [0.1.0] - 2026-12-06 · Primera versión pública
 

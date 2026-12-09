@@ -194,7 +194,7 @@ async def scan_stream(request: Request, target: str = Query(..., max_length=300)
         except Refused as exc:
             await queue.put(_sse("failure", {"message": exc.message}))
         except ScanError as exc:
-            await queue.put(_sse("failure", {"message": str(exc)}))
+            await queue.put(_sse("failure", {"message": str(exc), "suggestion": exc.suggestion}))
         except Exception:  # noqa: BLE001 - nunca mostrar detalles internos al visitante
             await queue.put(_sse("failure", {"message": "Error inesperado durante el análisis. Probá de nuevo."}))
         finally:

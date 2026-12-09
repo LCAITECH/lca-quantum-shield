@@ -23,7 +23,11 @@ HOST_RE = re.compile(r"^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a
 
 
 class ScanError(Exception):
-    """Error mostrable al usuario."""
+    """Error mostrable al usuario. suggestion: otro dominio que sí se puede analizar."""
+
+    def __init__(self, message: str, suggestion: str | None = None):
+        super().__init__(message)
+        self.suggestion = suggestion
 
 
 @dataclass
@@ -66,24 +70,60 @@ def parse_target(raw: str) -> Target:
     return Target(host, port, False)
 
 
-def _resolve(host: str) -> list[str]:
-    try:
-        infos = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
-    except socket.gaierror as exc:
-        raise ScanError(f"No se pudo resolver {host}: el dominio no existe o no tiene registros DNS.") from exc
+# Segundos niveles que no son de una organización: nunca se sugiere "org.ar" o "co.uk".
+_SECOND_LEVEL = {"ac", "co", "com", "coop", "edu", "gob", "gov", "int", "mil", "mutual", "ne", "net", "or", "org", "seg", "tur"}
+
+
+def _is_suffix(name: str) -> bool:
+    labels = name.split(".")
+    return len(labels) < 2 or (len(labels) == 2 and len(labels[1]) == 2 and labels[0] in _SECOND_LEVEL)
+
+
+def _lookup(host: str) -> list[str]:
+    infos = socket.getaddrinfo(host, None, type=socket.SOCK_STREAM)
     ips = list(dict.fromkeys(i[4][0] for i in infos))
     return sorted(ips, key=lambda ip: ":" in ip)  # IPv4 primero
 
 
-def _check_public(ip: str) -> None:
+def _published_parent(host: str) -> str | None:
+    """El dominio superior más cercano que sí está publicado en internet."""
+    labels = host.split(".")
+    for i in range(1, len(labels) - 1):
+        candidate = ".".join(labels[i:])
+        if _is_suffix(candidate):
+            break
+        try:
+            ips = _lookup(candidate)
+        except (OSError, UnicodeError):
+            continue
+        if any(ipaddress.ip_address(ip).is_global for ip in ips):
+            return candidate
+    return None
+
+
+def _resolve(host: str) -> list[str]:
+    try:
+        return _lookup(host)
+    except socket.gaierror as exc:
+        if exc.errno == getattr(socket, "EAI_AGAIN", None):
+            raise ScanError("No pudimos consultar el DNS en este momento. Probá de nuevo en unos minutos.") from exc
+        parent = _published_parent(host)
+        message = (
+            f"{host} no está publicado en internet. Puede estar mal escrito o funcionar solo dentro de una red, "
+            "como los portales de Wi-Fi: eso no se puede analizar desde afuera."
+        )
+        raise ScanError(message, parent) from exc
+
+
+def _check_public(ip: str, host: str | None = None, public: bool = False) -> None:
     if os.environ.get("LCA_ALLOW_PRIVATE") == "1":
         return
-    addr = ipaddress.ip_address(ip)
-    if not addr.is_global:
-        raise ScanError(
-            "El objetivo resuelve a una dirección privada o reservada. "
-            "Para auditorías internas, iniciá el servidor con LCA_ALLOW_PRIVATE=1."
-        )
+    if ipaddress.ip_address(ip).is_global:
+        return
+    message = f"{host or ip} apunta a una dirección interna o reservada: solo se puede analizar desde adentro de esa red, y con autorización."
+    if not public:
+        message += " Para auditorías internas, iniciá el servidor con LCA_ALLOW_PRIVATE=1."
+    raise ScanError(message, _published_parent(host) if host else None)
 
 
 def _step_detail(key: str, res: dict) -> str:
@@ -153,7 +193,7 @@ async def run_scan(
     else:
         ips = [target.host] if target.is_ip else await asyncio.to_thread(_resolve, target.host)
     ip = ips[0]
-    _check_public(ip)
+    _check_public(ip, target.host, public)
     await emit("resolve", "done", ", ".join(ips[:3]))
 
     sni = None if target.is_ip else target.host
