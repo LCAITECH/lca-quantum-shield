@@ -36,7 +36,7 @@ El punto débil de Bitcoin frente a la computación cuántica son las firmas, no
 
 ## Cómo lo aplica LCA Quantum Shield hoy
 
-Cada informe incluye un **inventario criptográfico detectado**: una tabla con cada algoritmo visto desde afuera, clasificado en estas familias, y su prioridad de migración (Inmediata, Alta, Baja o Destino). Los algoritmos que aparecen en varios lugares, por ejemplo X25519 en TLS y en SSH, se muestran una sola vez con todos los lugares donde se detectaron.
+Cada informe incluye un **inventario criptográfico detectado**: una tabla con cada algoritmo visto desde afuera, clasificado en estas familias, y su prioridad de migración (Inmediata, Alta, Baja, Destino o, para el borrador Kyber, Reemplazar). Los algoritmos que aparecen en varios lugares, por ejemplo X25519 en TLS y en SSH, se muestran una sola vez con todos los lugares donde se detectaron.
 
 En el puntaje, cada hallazgo se trata así:
 
@@ -44,9 +44,11 @@ En el puntaje, cada hallazgo se trata así:
 |---|---|---|
 | Intercambio de claves X25519 / ECDHE | Clave pública clásica | Hallazgo alto: el tráfico se puede grabar hoy y descifrar mañana |
 | Intercambio X25519MLKEM768 | Poscuántica (híbrida) | Correcto: 35 puntos, el peso más alto del puntaje |
+| Solo el borrador X25519Kyber768Draft00 | Poscuántica sin estandarizar | Hallazgo alto: los navegadores ya lo retiraron. En el inventario figura como «Borrador retirado» |
 | Transporte de clave RSA en TLS 1.2 | Clave pública clásica, sin secreto perfecto | Medio o crítico: una sola clave rota descifra todo lo grabado |
 | Certificado RSA / ECDSA | Clave pública clásica (firma) | Medio: todavía no hay certificados poscuánticos en la Web pública; corresponde estar listo para cambiarlos rápido |
 | AES-128 / AES-256 / ChaCha20 | Simétrico | Peso bajo (5 puntos): AES-128 resta solo 1 |
 | 3DES, RC4, TLS 1.0/1.1 | Ya rotos u obsoletos | Alto: son problemas de hoy, no cuánticos |
+| Certificado con clave RSA o DSA de menos de 2048 bits, o firmado con SHA-1 o MD5 | Ya rotos | Crítico (clave) o alto (firma): son problemas de hoy |
 | SSH `mlkem768x25519` / `sntrup761x25519` | Poscuántica (híbrida) | Correcto |
 | SSH `ssh-rsa` (firma RSA con SHA-1), `ssh-dss`, intercambios con SHA-1 | Ya rotos u obsoletos | Medio: resta puntos en SSH |

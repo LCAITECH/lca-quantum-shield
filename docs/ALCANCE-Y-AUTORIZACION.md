@@ -6,7 +6,7 @@
 |---|---|---|
 | **Qué mira** | Lo que la empresa expone a internet | La infraestructura dentro de la red del cliente |
 | **Cómo** | Saludos TLS y SSH, igual que un navegador | Agente, escáner interno o acceso remoto controlado |
-| **Autorización** | Recomendada; obligatoria para uso comercial sobre terceros (ver abajo) | **Siempre expresa y por escrito**, antes de empezar |
+| **Autorización** | Dominio propio o autorización expresa del dueño; el sitio pide confirmarlo antes de cada análisis | **Siempre expresa y por escrito**, antes de empezar |
 | **Estado** | Disponible en [quantum.lcaitech.com](https://quantum.lcaitech.com) | Agente v1 para Linux disponible ([AGENTE.md](AGENTE.md)); sin validación independiente todavía |
 
 ## Análisis externo
@@ -31,12 +31,17 @@ Además, una gran empresa suele estar detrás de una CDN (Cloudflare, Akamai, et
 
 ### Cuándo pedir permiso
 
-El análisis externo es pasivo: no intenta autenticarse, no explota nada y equivale a lo que hace un navegador al abrir el sitio. Aun así:
+El análisis externo es pasivo: no intenta autenticarse, no explota nada y equivale a lo que hace un navegador al abrir el sitio. Aun así, la regla es la de los términos del sitio: **solo dominios propios o de terceros que lo hayan autorizado expresamente.**
 
-- **Dominios propios o de clientes:** sin problema. Para clientes, conviene dejar por escrito que lo pidieron (un correo alcanza).
-- **Prospectos (antes de que sean clientes):** se puede usar como gancho comercial, pero el informe se entrega solo a la empresa analizada y en privado. Mejor todavía: pedir el OK antes de analizar.
+- **Dominios propios:** sin problema.
+- **Clientes:** dejar por escrito que lo autorizaron (un correo alcanza).
+- **Prospectos (antes de que sean clientes):** primero el permiso, después el análisis. Para abrir la conversación, invitarlos a analizarse ellos mismos.
 - **Nunca** publicar puntajes ni rankings de empresas de terceros sin su consentimiento.
 - La sonda SSH abre una conexión al puerto 22. Algunas empresas la registran como intento de acceso: otra razón para avisar antes.
+
+### Revisar un certificado a mano
+
+La [revisión a mano](https://quantum.lcaitech.com/certificado/) no se conecta a ningún lado: analiza el certificado que se pega o se sube. Mirar el certificado que una página le muestra a quien la visita es lo que hace cualquier navegador, pero **eso no autoriza a probar nada más en esa red**. Si aparece un problema en una organización ajena, se le avisa en privado; no se publica sin su permiso, y menos antes de que lo corrija.
 
 ## Recomendaciones: quién decide
 

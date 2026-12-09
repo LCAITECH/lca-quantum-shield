@@ -7,6 +7,8 @@
 
 Diagnóstico de preparación para la **criptografía poscuántica**. Se ingresa un dominio y, en segundos, se obtiene un *Quantum Readiness Score* (0–100) de la **superficie externa**, el inventario de algoritmos clasificado por riesgo, los hallazgos explicados en español (también en palabras simples, para quien no es técnico), configuraciones de referencia y un plan de migración. Todo exportable como informe PDF.
 
+Para lo que no está publicado en internet (el portal de un Wi-Fi, una intranet, un equipo) hay una [revisión del certificado a mano](https://quantum.lcaitech.com/certificado/), sin conectarse a esa red.
+
 Incluye además un **agente interno** de un solo archivo para auditar servidores Linux por dentro, con autorización del dueño.
 
 > *Protegé hoy la información que necesitás mantener segura mañana.*
@@ -106,7 +108,7 @@ pip install -r requirements-dev.txt
 python -m pytest
 ```
 
-Corre las pruebas del puntaje, del clasificador, de las sondas y un **laboratorio simulado** con servidores locales. Hay además un **laboratorio Docker** con tres servidores reales (viejo, actual y poscuántico) para levantar en una VM: ver [lab/README.md](lab/README.md).
+Corre las pruebas del puntaje, del clasificador, de las sondas y un **laboratorio simulado** con servidores locales. Dos pruebas de la interfaz necesitan Node; sin Node se saltean. Hay además un **laboratorio Docker** con tres servidores reales (viejo, actual y poscuántico) para levantar en una VM: ver [lab/README.md](lab/README.md).
 
 ## Qué analiza
 
@@ -133,7 +135,7 @@ El análisis es **pasivo**: equivale a los primeros mensajes que envía cualquie
 | Secreto perfecto hacia adelante | 10 |
 | Cifrado simétrico | 5 |
 
-Las categorías que no aplican se excluyen y el total se normaliza. Un hallazgo crítico limita el puntaje a 49 y, si no se puede comprobar el intercambio de claves poscuántico, el máximo es 69. Escala: A ≥ 85, B ≥ 70, C ≥ 50, D ≥ 30, E < 30. Detalle en `quantum_shield/scoring.py`.
+Las categorías que no aplican se excluyen y el total se normaliza. Un hallazgo crítico limita el puntaje a 49 y, si no se puede comprobar el intercambio de claves poscuántico, el máximo es 69. Escala: A ≥ 85, B ≥ 70, C ≥ 50, D ≥ 30, E < 30. Un segundo certificado no cambia los puntos, pero genera hallazgos si tiene problemas. Detalle en `quantum_shield/scoring.py`.
 
 Los pesos reflejan la urgencia de cada familia de algoritmos: RSA y ECC (clave pública) pesan mucho más que AES o SHA-256, que la computación cuántica debilita mucho menos. Ver [docs/ALGORITMOS.md](docs/ALGORITMOS.md).
 
@@ -154,6 +156,8 @@ El sitio público se publica en GitHub Pages y la API corre aparte, detrás de C
 - El modo público incluye límites configurables: 8 análisis no cacheados por IP cada 600 segundos, hasta 4 simultáneos y caché de 600 segundos por defecto. Rechaza destinos no permitidos y no necesita cuentas de usuario. Ver [deploy/README.md](deploy/README.md).
 - La interfaz exige aceptar los términos y confirmar la autorización del dominio antes de cada análisis. Esta confirmación es un control del frontend: no es autenticación de la API ni prueba independiente de titularidad o consentimiento del tercero.
 - Del análisis externo, lo que todavía no se mira: usa solo la primera dirección IP que resuelve, no prueba SSLv2 ni SSLv3, no mide el tamaño de los grupos DHE y del certificado analiza solo el del servidor, no la cadena.
+- Con certificados duales (ECDSA y RSA), en un servidor que solo admite TLS 1.3 se ve uno solo.
+- La revisión de un certificado a mano no comprueba la cadena de confianza ni qué equipo lo tiene instalado.
 - El agente interno (v1) es solo para Linux. Ver [lo que todavía no cubre](docs/AGENTE.md#lo-que-todavía-no-cubre-versión-1).
 - La metodología y los diagnósticos deben validarse con especialistas en seguridad antes de comercializar el servicio.
 

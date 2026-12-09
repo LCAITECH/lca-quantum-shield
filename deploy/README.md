@@ -67,8 +67,22 @@ Para cambiar el contacto de la política de privacidad: `LCA_CONTACT=correo@domi
 ### Actualizar a una versión nueva
 
 1. En la máquina de desarrollo: `python -m pytest` (todo en verde).
-2. Copiar `quantum_shield/`, `Dockerfile`, `requirements.txt` y `deploy/` a `~/lca-quantum/` en la VM.
-3. En la VM: `cd ~/lca-quantum/deploy && docker compose up -d --build`.
+2. Copiar a `~/lca-quantum/` en la VM exactamente lo que está en el repositorio:
+
+   ```bash
+   git archive HEAD Dockerfile .dockerignore requirements.txt quantum_shield deploy | ssh USUARIO@VM 'tar -x -C lca-quantum'
+   ```
+
+3. En la VM, guardar la imagen que está funcionando y reconstruir:
+
+   ```bash
+   docker tag lca-quantum-shield:latest lca-quantum-shield:anterior
+   cd ~/lca-quantum/deploy && docker compose up -d --build
+   ```
+
+4. Comprobar `https://quantum-api.lcaitech.com/api/health` y analizar un dominio propio. La API **no se actualiza sola** con un push: sin estos pasos, el sitio y la API quedan en versiones distintas.
+
+Para volver atrás: `docker tag lca-quantum-shield:anterior lca-quantum-shield:latest && docker compose up -d --no-build`.
 
 ## Túnel de Cloudflare
 

@@ -6,27 +6,43 @@ Hay dos componentes con versión propia: la **aplicación** (análisis externo, 
 
 ## [Sin publicar]
 
+Nada todavía.
+
+## [0.2.0] - 2026-12-09 · Certificados a mano, informe consolidado y correcciones
+
+Aplicación 0.2.0 · Agente interno 1.1.0
+
 ### Agregado
 
-- **Revisión de un certificado a mano** (página `/certificado/`, con acceso desde el menú, la portada y el informe), para portales de Wi-Fi, intranets y equipos sin dirección pública: se pega o se sube el certificado y se informa si está vencido, para qué nombres vale, quién lo emitió y qué algoritmos usa. No se conecta a ningún lado ni guarda nada, y el navegador envía solo los bloques de certificado.
+- **Revisión de un certificado a mano** (página `/certificado/`), para portales de Wi-Fi, intranets y equipos sin dirección pública: se pega o se sube el certificado y se informa si está vencido, para qué nombres vale, quién lo emitió y qué algoritmos usa. Se llega desde el menú, la portada, el informe y el mensaje de error. La pantalla explica qué informa, qué no puede saber y qué pasa con lo que se pega. API: `POST /api/certificate`.
 - **Informe consolidado de la organización:** junta los `resultado.json` de varios servidores en un solo informe, con la nota del servidor más débil, plan, hallazgos por servidor, inventario y certificados compartidos (`python -m quantum_shield.agente.consolidar`).
+- **Segundo certificado:** con certificados duales (ECDSA y RSA) se detectan e inventarían los dos. El segundo no cambia los puntos, pero genera un hallazgo si es débil, está vencido o por vencer, o firmado con SHA-1 o MD5.
 
 ### Cambiado
 
-- Cuando un nombre no está publicado en internet (por ejemplo, el portal de un Wi-Fi), el sitio lo explica en lugar de decir que no existe, y ofrece analizar el dominio principal (con el mismo aviso de autorización).
 - El sitio pide aceptar los términos y confirmar la autorización sobre el dominio antes de cada análisis; se quitaron los dominios de ejemplo de la portada.
+- Cuando un nombre no está publicado en internet (por ejemplo, el portal de un Wi-Fi), el sitio lo explica en lugar de decir que no existe, y ofrece analizar el dominio principal. Una falla pasajera del DNS pide reintentar.
+- Si no se puede comprobar el intercambio de claves poscuántico, el puntaje máximo es 69 y se informa que quedó sin comprobar.
+- El borrador Kyber aparece como «Borrador retirado», con prioridad «Reemplazar».
 
 ### Corregido
 
 - El informe PDF salía sin las explicaciones de los hallazgos (solo título y un recuadro vacío) y dejaba páginas casi en blanco.
-- Si no se podía comprobar el intercambio de claves poscuántico, el resultado podía ser 100/100, nota A y «ya negocia criptografía poscuántica». Ahora el máximo es 69 y se informa que quedó sin comprobar.
-- Un certificado firmado con SHA-1 figuraba en el inventario como «Resistente» y no generaba hallazgo.
-- Un certificado DSA de menos de 2048 bits no generaba hallazgo crítico.
-- Documentación que todavía daba el análisis sin límite de uso y la auditoría interna sin desarrollar.
-- Con certificados duales (ECDSA y RSA) el inventario mostraba solo uno. Ahora se muestran los dos, y el segundo genera un hallazgo si es débil, está vencido o por vencer, o firmado con SHA-1 o MD5.
-- El borrador Kyber figuraba con prioridad «Destino»; ahora aparece como «Borrador retirado» y «Reemplazar».
-- En el informe del sitio público, SSH aparecía con tilde dentro de «Lo que analizamos» aunque no se analiza.
+- Casos en los que un servidor se veía mejor de lo que estaba: si no se podía comprobar lo poscuántico, el resultado podía ser 100/100 y «ya negocia criptografía poscuántica»; un certificado firmado con SHA-1 figuraba como «Resistente» y no generaba hallazgo; un certificado DSA de menos de 2048 bits no era crítico; y con certificados duales se mostraba uno solo.
+- El borrador Kyber figuraba como el destino de la migración.
+- En el sitio público, SSH aparecía con tilde dentro de «Lo que analizamos» aunque no se analiza.
 - Un dominio que apunta a una dirección interna mostraba al público un mensaje pensado para programadores.
+- Documentación que daba el análisis sin límite de uso, la auditoría interna sin desarrollar y reglas de autorización distintas de las que pide el sitio.
+
+### Seguridad
+
+- Revisión de certificados: el navegador envía solo los bloques de certificado y no envía nada si hay una clave privada o el archivo no tiene forma de certificado; el servidor repite el control, tiene tope de tamaño y de uso, no abre conexiones y no guarda nada.
+- El consolidador trata cada `resultado.json` como dato no confiable: lo valida y escapa todo su contenido.
+- La API acepta `POST` además de `GET`, solo desde el sitio oficial.
+
+### Pruebas
+
+- 215 pruebas automáticas (3 necesitan el laboratorio encendido). Las dos de la interfaz necesitan Node.
 
 ## [0.1.0] - 2026-12-06 · Primera versión pública
 
@@ -85,5 +101,6 @@ Aplicación 0.1.0 · Agente interno 1.0.0
 - Compatibilidad con `cryptography` anterior a la versión 42 y con Python 3.9 a 3.11 en el agente.
 - Un certificado que no se puede validar por falta de nombre de host ya no se informa como «no confiable».
 
-[Sin publicar]: https://github.com/LCAITECH/lca-quantum-shield/compare/v0.1.0...HEAD
+[Sin publicar]: https://github.com/LCAITECH/lca-quantum-shield/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/LCAITECH/lca-quantum-shield/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/LCAITECH/lca-quantum-shield/releases/tag/v0.1.0
