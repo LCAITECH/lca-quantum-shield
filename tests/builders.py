@@ -103,3 +103,29 @@ def ssh(
         "weak_hostkeys": [h for h in hostkeys if h in WEAK_HOSTKEY],
         "weak_ciphers": [c for c in ciphers if c in WEAK_CIPHERS],
     }
+
+
+def pem(name="portal.ejemplo.com", desde=-1, hasta=90, *, ca=False, firmante=None, key=None, sans=True):
+    """Certificado real en PEM para la revisión a mano. desde/hasta: días respecto de hoy.
+
+    firmante: (nombre, clave) de quien lo firma; sin firmante queda autofirmado.
+    """
+    import datetime as dt
+
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.x509.oid import NameOID
+
+    key = key or ec.generate_private_key(ec.SECP256R1())
+    sujeto = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, name)])
+    emisor = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, firmante[0])]) if firmante else sujeto
+    ahora = dt.datetime.now(dt.timezone.utc)
+    b = (x509.CertificateBuilder().subject_name(sujeto).issuer_name(emisor).public_key(key.public_key())
+         .serial_number(x509.random_serial_number())
+         .not_valid_before(ahora + dt.timedelta(days=desde)).not_valid_after(ahora + dt.timedelta(days=hasta))
+         .add_extension(x509.BasicConstraints(ca=ca, path_length=None), critical=True))
+    if sans:
+        b = b.add_extension(x509.SubjectAlternativeName([x509.DNSName(name)]), critical=False)
+    cert = b.sign(firmante[1] if firmante else key, hashes.SHA256())
+    return cert.public_bytes(serialization.Encoding.PEM).decode()

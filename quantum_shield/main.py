@@ -27,6 +27,7 @@ from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 
 from . import __version__
+from .certificate import MAX_BYTES, CertificateError, analyze_pem
 from .engine import ScanError, parse_target, run_scan, validate_public
 from .protection import Busy, ConcurrencyGate, RateLimiter, ResultCache
 from .scoring import METHODOLOGY
@@ -45,6 +46,8 @@ _limit, _window = (os.environ.get("LCA_RATE_LIMIT") or "8/600").split("/")
 LIMITER = RateLimiter(int(_limit), float(_window))
 GATE = ConcurrencyGate(int(os.environ.get("LCA_MAX_CONCURRENT") or 4))
 CACHE = ResultCache(float(os.environ.get("LCA_CACHE_TTL") or 600))
+# Revisar un certificado no abre conexiones, pero igual tiene tope por persona.
+CERT_LIMITER = RateLimiter(20, 600)
 
 if PUBLIC and os.environ.get("LCA_ALLOW_PRIVATE") == "1":
     raise RuntimeError("LCA_ALLOW_PRIVATE no se puede usar en la versión pública.")
@@ -60,8 +63,8 @@ app.mount("/static", StaticFiles(directory=WEB), name="static")
 
 CORS_ORIGINS = [o.strip().rstrip("/") for o in os.environ.get("LCA_CORS_ORIGINS", "").split(",") if o.strip()]
 if CORS_ORIGINS:
-    # Solo lectura (GET), sin cookies ni credenciales: el sitio estático consulta la API y nada más.
-    app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS, allow_methods=["GET"], allow_credentials=False)
+    # Sin cookies ni credenciales. GET para analizar dominios y POST para revisar un certificado: nada se guarda.
+    app.add_middleware(CORSMiddleware, allow_origins=CORS_ORIGINS, allow_methods=["GET", "POST"], allow_credentials=False)
 
 CSP = (
     "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; "
@@ -115,6 +118,22 @@ async def health():
 @app.get("/api/methodology")
 async def methodology():
     return METHODOLOGY
+
+
+@app.post("/api/certificate")
+async def certificate(request: Request):
+    """Revisa un certificado pegado a mano. No se conecta a ningún lado ni guarda nada."""
+    if CERT_LIMITER.check(client_ip(request)):
+        raise HTTPException(status_code=429, detail="Demasiadas revisiones seguidas. Probá de nuevo en unos minutos.")
+    body = bytearray()
+    async for chunk in request.stream():
+        body += chunk
+        if len(body) > MAX_BYTES:  # se corta apenas se pasa, sin leer el resto
+            raise HTTPException(status_code=413, detail="Es demasiado grande para ser un certificado.")
+    try:
+        return analyze_pem(body.decode("utf-8", errors="replace"))
+    except CertificateError as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
 
 
 class Refused(Exception):
@@ -194,7 +213,7 @@ async def scan_stream(request: Request, target: str = Query(..., max_length=300)
         except Refused as exc:
             await queue.put(_sse("failure", {"message": exc.message}))
         except ScanError as exc:
-            await queue.put(_sse("failure", {"message": str(exc), "suggestion": exc.suggestion}))
+            await queue.put(_sse("failure", {"message": str(exc), "suggestion": exc.suggestion, "certificate": exc.certificate}))
         except Exception:  # noqa: BLE001 - nunca mostrar detalles internos al visitante
             await queue.put(_sse("failure", {"message": "Error inesperado durante el análisis. Probá de nuevo."}))
         finally:

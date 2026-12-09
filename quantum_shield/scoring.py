@@ -135,6 +135,8 @@ PLAIN = {
     "cert-untrusted": "Los navegadores no confían en el certificado del sitio: sus visitantes pueden ver advertencias de "
     "seguridad.",
     "cert-expired": "El certificado del sitio venció: los visitantes ven advertencias o no pueden entrar.",
+    "cert-not-yet-valid": "El certificado tiene fecha de inicio futura: por ahora los equipos no lo aceptan.",
+    "cert-self-signed": "Es como un documento de identidad hecho por uno mismo: nadie más lo respalda.",
     "cert-expiring": "El certificado vence en pocos días. Si no se renueva a tiempo, el sitio va a mostrar advertencias.",
     "cert-manual": "El certificado se renueva con poca frecuencia, probablemente a mano. Las reglas de la industria van a "
     "exigir renovarlo cada vez más seguido; automatizarlo también facilita cualquier cambio futuro.",
@@ -249,6 +251,96 @@ def grade_for(total: int) -> tuple[str, str, str]:
     """(letra, etiqueta, frase) para un puntaje de 0 a 100."""
     g = next(g for g in GRADES if total >= g[0])
     return g[1], g[2], g[3]
+
+
+def certificate_findings(cert: dict) -> list[dict]:
+    """Hallazgos de un certificado: los usan el análisis de un servidor y la revisión a mano."""
+    kt, bits = cert.get("key_type"), cert.get("key_bits") or 0
+    validity = cert.get("validity_days") or 9999
+    findings: list[dict] = []
+    alt = cert.get("alternate")
+    key_desc = _key_desc(cert) + (f" y {_key_desc(alt)}" if alt else "")
+    findings.append(
+        _finding(
+            "cert-classic-signature",
+            "medium",
+            "cert",
+            f"Firma del certificado vulnerable a largo plazo ({key_desc})",
+            "La identidad del sitio se prueba con criptografía de clave pública clásica.",
+            "El algoritmo de Shor rompe RSA y ECDSA. El NIST IR 8547 (versión final, octubre de 2026) los declara obsoletos después de 2030 "
+            "y no permitidos bajo sus estándares después de 2035. "
+            "En la Web pública todavía no hay certificados poscuánticos: lo que corresponde hoy es estar listo para cambiarlos rápido.",
+            "Inventariar todos los certificados, automatizar su renovación y exigir a la autoridad certificante una hoja de ruta hacia ML-DSA. "
+            "En la PKI interna ya se puede empezar a probar ML-DSA.",
+        )
+    )
+    if kt in ("RSA", "DSA") and bits < 2048:
+        findings.append(
+            _finding(
+                "cert-weak-key",
+                "critical",
+                "cert",
+                f"Clave {kt} débil ({bits} bits)",
+                "La clave del certificado está por debajo del mínimo aceptado.",
+                "Es atacable con computación clásica, no hace falta esperar a la cuántica.",
+                "Reemitir el certificado con ECDSA P-256 o RSA 3072.",
+            )
+        )
+    if cert.get("signature_hash") in ("sha1", "md5"):
+        name = "SHA-1" if cert["signature_hash"] == "sha1" else "MD5"
+        findings.append(
+            _finding(
+                "cert-weak-hash",
+                "high",
+                "cert",
+                f"Certificado firmado con {name}",
+                f"La firma del certificado usa {name}.",
+                f"{name} tiene colisiones prácticas: se puede falsificar hoy, sin computadora cuántica.",
+                "Reemitir el certificado con una firma SHA-256 o superior.",
+            )
+        )
+    if cert.get("trusted") is False:  # None = no se pudo verificar (sin nombre de host)
+        findings.append(
+            _finding(
+                "cert-untrusted",
+                "high",
+                "cert",
+                "El certificado no es de confianza",
+                f"La validación falló: {cert.get('trust_error')}.",
+                "Los usuarios ven advertencias y la cadena de confianza no garantiza la identidad del servidor.",
+                "Reemitir con una autoridad certificante reconocida e incluir la cadena intermedia completa.",
+            )
+        )
+    days = cert.get("days_left", 999)
+    if days < 0:
+        findings.append(
+            _finding("cert-expired", "critical", "cert", "Certificado vencido", f"Venció hace {-days} días.",
+                     "Las conexiones fallan o muestran advertencias.", "Renovar inmediatamente y automatizar la renovación.", "acme")
+        )
+    elif days < 15:
+        findings.append(
+            _finding("cert-expiring", "high", "cert", f"El certificado vence en {days} días",
+                     "La renovación es inminente.", "Si la renovación es manual, hay riesgo de corte.",
+                     "Renovar ahora y automatizar con ACME.", "acme")
+        )
+    if validity > 200:
+        findings.append(
+            _finding(
+                "cert-manual",
+                "low",
+                "cert",
+                f"Certificado de larga duración ({validity} días)",
+                "Sugiere renovación manual.",
+                "La agilidad criptográfica depende de poder reemplazar certificados rápido. Además el CA/Browser Forum baja la vigencia máxima "
+                "a 100 días en marzo de 2027 y a 47 días en 2029: la renovación manual deja de ser viable.",
+                "Automatizar la emisión con ACME (Let's Encrypt, Certbot o el gestor de la nube).",
+                "acme",
+            )
+        )
+    if alt:
+        present = {f["id"] for f in findings}
+        findings += [f for f in _alternate_findings(alt) if f["id"] not in present]
+    return findings
 
 
 def evaluate(protocols: dict, pq: dict, cert: dict, ssh: dict) -> dict:
@@ -405,88 +497,7 @@ def evaluate(protocols: dict, pq: dict, cert: dict, ssh: dict) -> dict:
             score += 3
         cats["cert"]["score"] = score
 
-        alt = cert.get("alternate")
-        key_desc = _key_desc(cert) + (f" y {_key_desc(alt)}" if alt else "")
-        findings.append(
-            _finding(
-                "cert-classic-signature",
-                "medium",
-                "cert",
-                f"Firma del certificado vulnerable a largo plazo ({key_desc})",
-                "La identidad del sitio se prueba con criptografía de clave pública clásica.",
-                "El algoritmo de Shor rompe RSA y ECDSA. El NIST IR 8547 (versión final, octubre de 2026) los declara obsoletos después de 2030 "
-                "y no permitidos bajo sus estándares después de 2035. "
-                "En la Web pública todavía no hay certificados poscuánticos: lo que corresponde hoy es estar listo para cambiarlos rápido.",
-                "Inventariar todos los certificados, automatizar su renovación y exigir a la autoridad certificante una hoja de ruta hacia ML-DSA. "
-                "En la PKI interna ya se puede empezar a probar ML-DSA.",
-            )
-        )
-        if kt in ("RSA", "DSA") and bits < 2048:
-            findings.append(
-                _finding(
-                    "cert-weak-key",
-                    "critical",
-                    "cert",
-                    f"Clave {kt} débil ({bits} bits)",
-                    "La clave del certificado está por debajo del mínimo aceptado.",
-                    "Es atacable con computación clásica, no hace falta esperar a la cuántica.",
-                    "Reemitir el certificado con ECDSA P-256 o RSA 3072.",
-                )
-            )
-        if cert.get("signature_hash") in ("sha1", "md5"):
-            name = "SHA-1" if cert["signature_hash"] == "sha1" else "MD5"
-            findings.append(
-                _finding(
-                    "cert-weak-hash",
-                    "high",
-                    "cert",
-                    f"Certificado firmado con {name}",
-                    f"La firma del certificado usa {name}.",
-                    f"{name} tiene colisiones prácticas: se puede falsificar hoy, sin computadora cuántica.",
-                    "Reemitir el certificado con una firma SHA-256 o superior.",
-                )
-            )
-        if cert.get("trusted") is False:  # None = no se pudo verificar (sin nombre de host)
-            findings.append(
-                _finding(
-                    "cert-untrusted",
-                    "high",
-                    "cert",
-                    "El certificado no es de confianza",
-                    f"La validación falló: {cert.get('trust_error')}.",
-                    "Los usuarios ven advertencias y la cadena de confianza no garantiza la identidad del servidor.",
-                    "Reemitir con una autoridad certificante reconocida e incluir la cadena intermedia completa.",
-                )
-            )
-        days = cert.get("days_left", 999)
-        if days < 0:
-            findings.append(
-                _finding("cert-expired", "critical", "cert", "Certificado vencido", f"Venció hace {-days} días.",
-                         "Las conexiones fallan o muestran advertencias.", "Renovar inmediatamente y automatizar la renovación.", "acme")
-            )
-        elif days < 15:
-            findings.append(
-                _finding("cert-expiring", "high", "cert", f"El certificado vence en {days} días",
-                         "La renovación es inminente.", "Si la renovación es manual, hay riesgo de corte.",
-                         "Renovar ahora y automatizar con ACME.", "acme")
-            )
-        if validity > 200:
-            findings.append(
-                _finding(
-                    "cert-manual",
-                    "low",
-                    "cert",
-                    f"Certificado de larga duración ({validity} días)",
-                    "Sugiere renovación manual.",
-                    "La agilidad criptográfica depende de poder reemplazar certificados rápido. Además el CA/Browser Forum baja la vigencia máxima "
-                    "a 100 días en marzo de 2027 y a 47 días en 2029: la renovación manual deja de ser viable.",
-                    "Automatizar la emisión con ACME (Let's Encrypt, Certbot o el gestor de la nube).",
-                    "acme",
-                )
-            )
-        if alt:
-            present = {f["id"] for f in findings}
-            findings += [f for f in _alternate_findings(alt) if f["id"] not in present]
+        findings += certificate_findings(cert)
     else:
         cats["cert"]["applicable"] = False
 

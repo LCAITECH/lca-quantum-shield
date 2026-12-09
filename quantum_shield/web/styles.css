@@ -235,7 +235,34 @@ body.scanning .lead, body.scanning .trust, body.scanning .eyebrow { display: non
 .error-box .card { display: flex; gap: 16px; align-items: flex-start; border-color: rgba(251, 90, 120, 0.35); }
 .error-box svg { width: 26px; height: 26px; flex: none; fill: none; stroke: var(--critical); stroke-width: 1.8; stroke-linecap: round; }
 .error-box p { margin: 6px 0 0; color: var(--text-2); }
-.error-box .btn { margin-top: 14px; }
+.error-box .btn { margin-top: 14px; margin-right: 8px; }
+
+/* Certificado a mano */
+.cert-tool { max-width: 680px; margin: 30px auto 0; text-align: left; border: 1px solid var(--border-strong); border-radius: 14px; background: var(--panel-2); }
+.cert-tool summary { cursor: pointer; padding: 14px 18px; font-size: 14px; }
+.cert-tool summary span { color: var(--teal); }
+.cert-body { padding: 0 18px 18px; font-size: 13.5px; color: var(--text-2); }
+.cert-body textarea {
+  width: 100%; box-sizing: border-box; resize: vertical; padding: 12px; border-radius: 11px;
+  font: 12px/1.5 var(--mono); color: var(--text); background: var(--panel-solid); border: 1px solid var(--border-strong);
+}
+.cert-facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 10px; margin: 12px 0; }
+.cert-facts div { border: 1px solid var(--border); border-radius: 11px; padding: 10px 12px; line-height: 1.5; }
+.cert-facts b { display: block; color: var(--text); margin-bottom: 4px; }
+.cert-how { margin-bottom: 12px; }
+.cert-how summary { padding: 0; color: var(--teal); font-size: 13.5px; }
+.cert-how ol { margin: 10px 0 8px; padding-left: 20px; line-height: 1.6; }
+.cert-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+/* oculto a la vista pero alcanzable con el teclado */
+#cert-file { position: absolute; width: 1px; height: 1px; opacity: 0; }
+#cert-file:focus-visible + label { outline: 2px solid var(--teal); outline-offset: 2px; }
+.cert-note { color: var(--muted); font-size: 12.5px; }
+.cert-error { color: var(--critical); margin-bottom: 0; }
+.cert-result { display: grid; gap: 22px; margin-bottom: 90px; scroll-margin-top: 92px; }
+.cert-result > * { min-width: 0; }
+.cert-headline .pill { font-size: 15px; }
+.cert-hint { padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border-strong); }
+body.scanning .cert-tool:not([open]) { display: none; }
 
 /* Resultados */
 .results { display: grid; gap: 22px; margin-bottom: 90px; scroll-margin-top: 92px; }

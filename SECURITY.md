@@ -15,6 +15,7 @@ Incluí qué encontraste, cómo reproducirlo y qué impacto tiene. Respondemos l
 
 - Formas de usar el análisis externo público para atacar o recorrer sistemas de terceros (saltear el límite de uso, la restricción a dominios o al puerto 443, el bloqueo de redes privadas).
 - Formas de que el agente interno lea, guarde o transmita claves privadas, contraseñas o datos que no debería.
+- Formas de que la revisión de certificados a mano envíe, procese o conserve una clave privada.
 - Inyección de contenido en los informes (HTML o JavaScript provenientes de los servidores analizados).
 - Resultados incorrectos que hagan ver más seguro de lo que está a un servidor vulnerable.
 

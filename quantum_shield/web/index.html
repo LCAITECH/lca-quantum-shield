@@ -86,6 +86,34 @@
           <a class="pillar" href="/explicado-simple/"><b>Educación</b><span>Explicado para cualquiera, sin tecnicismos</span></a>
           <a class="pillar" href="/por-que/"><b>Respaldo oficial</b><span>Fechas y fuentes del NIST, verificables</span></a>
         </div>
+        <details class="cert-tool" id="cert-tool">
+          <summary><b>¿Es un portal interno o un equipo sin dirección pública?</b> <span>Revisá su certificado a mano</span></summary>
+          <div class="cert-body">
+            <p>Para el certificado de algo que no se puede alcanzar desde internet: el portal de un Wi-Fi, una intranet o un equipo. Pegalo o subí el archivo (<code>.cer</code>, <code>.crt</code>, <code>.der</code> o <code>.pem</code>). No nos conectamos a esa red.</p>
+            <div class="cert-facts">
+              <div><b>Qué te dice</b>Si está vencido, para qué nombres vale, quién lo emitió y qué algoritmos usa.</div>
+              <div><b>Qué no puede saber</b>Si tu equipo confía en quien lo emitió, qué aparato lo tiene instalado ni si el resto de la red es segura.</div>
+              <div><b>Qué pasa con lo que pegás</b>Tu navegador envía solo el certificado. Llega a nuestro servidor a través de Cloudflare y no se guarda. Puede incluir nombres de equipos, de la organización o de una persona.</div>
+            </div>
+            <details class="cert-how">
+              <summary>Cómo conseguir el certificado</summary>
+              <ol>
+                <li>En una computadora, abrí en el navegador la página que muestra el aviso.</li>
+                <li>Tocá el aviso de la barra de direcciones («No es seguro») y abrí el certificado.</li>
+                <li>Buscá «Exportar», que suele estar en «Detalles», y subí acá ese archivo. Los nombres cambian un poco según el navegador.</li>
+              </ol>
+              <p>Desde el celular casi nunca se puede exportar: anotá el nombre y la fecha de vencimiento que muestra, y avisale a la organización.</p>
+            </details>
+            <textarea id="cert-text" rows="6" spellcheck="false" autocomplete="off" aria-label="Certificado en formato PEM" placeholder="-----BEGIN CERTIFICATE-----&#10;…&#10;-----END CERTIFICATE-----"></textarea>
+            <div class="cert-actions">
+              <input id="cert-file" type="file" accept=".cer,.crt,.der,.pem">
+              <label class="btn" for="cert-file">Elegir archivo</label>
+              <button type="button" id="cert-check" class="btn primary">Revisar certificado</button>
+            </div>
+            <p class="cert-note">No pegues claves privadas. Si el texto incluye una, tu navegador no envía nada.</p>
+            <p id="cert-error" class="cert-error" role="alert" hidden></p>
+          </div>
+        </details>
       </section>
 
       <section id="progress" class="progress" hidden>
@@ -109,11 +137,13 @@
             <h3>No pudimos completar el análisis</h3>
             <p id="error-msg"></p>
             <button type="button" id="error-suggest" class="btn primary" hidden></button>
+            <button type="button" id="error-cert" class="btn" hidden>Revisar el certificado a mano</button>
           </div>
         </div>
       </section>
 
       <section id="results" class="results" hidden></section>
+      <section id="cert-result" class="cert-result" hidden></section>
     </div>
 
     <!-- ============================================================ POR QUÉ -->
@@ -485,6 +515,7 @@
             <li><b>El dominio que ingresás</b>, para analizarlo.</li>
             <li><b>Tu dirección IP</b>, solo para limitar la cantidad de análisis por persona. Se usa en memoria y no se guarda en ningún archivo ni base de datos.</li>
             <li><b>El resultado del análisis</b>, que se conserva en memoria hasta 10 minutos para no volver a conectarse al mismo sitio si alguien lo consulta de nuevo. Después se descarta.</li>
+            <li><b>El certificado que pegás o subís</b>, solo si usás la revisión a mano. Tu navegador envía únicamente los bloques de certificado; se procesan en el momento y no se guardan. Un certificado puede contener nombres de equipos, de la organización o de una persona.</li>
           </ul>
           <h3>Qué no hacemos</h3>
           <ul class="crosses">
@@ -507,6 +538,7 @@
             <li>Los resultados son <b>orientativos</b>: requieren validación técnica y legal de la organización analizada. Ninguna recomendación se aplica automáticamente.</li>
             <li>El Quantum Readiness Score es un <b>indicador propio</b> de LCA ITECH. No es una certificación oficial ni implica certificación del NIST.</li>
             <li>El servicio se ofrece <b>sin garantías</b> de disponibilidad o exactitud. LCA ITECH no se responsabiliza por decisiones tomadas solo con base en este análisis.</li>
+            <li>La <b>revisión de certificados a mano</b> es orientativa: no comprueba la cadena de confianza ni qué equipo lo tiene instalado. No pegues claves privadas.</li>
             <li>Está prohibido el <b>uso automatizado o masivo</b>. Hay un límite de análisis por persona y podemos bloquear el acceso ante abusos.</li>
           </ul>
         </div>

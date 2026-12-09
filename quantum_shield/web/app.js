@@ -77,6 +77,8 @@ function startScan(raw) {
   $("#scan-btn").disabled = true;
   document.body.classList.add("scanning");
   $("#results").hidden = true;
+  $("#cert-result").hidden = true;
+  $("#cert-tool").open = false;
   $("#error").hidden = true;
   $("#progress").hidden = false;
   $("#p-host").textContent = target.replace(/^https?:\/\//, "").split("/")[0];
@@ -102,7 +104,7 @@ function startScan(raw) {
     finished = true;
     source.close();
     const failure = JSON.parse(e.data);
-    showError(failure.message, failure.suggestion);
+    showError(failure.message, failure.suggestion, failure.certificate);
   });
   source.onerror = () => {
     if (finished) return;
@@ -127,7 +129,7 @@ function updateStep({ step, status, detail }) {
   $("#p-bar").style.width = `${Math.max(4, (done / STEPS.length) * 100)}%`;
 }
 
-function showError(msg, suggestion) {
+function showError(msg, suggestion, offerCertificate) {
   $("#scan-btn").disabled = false;
   $("#progress").hidden = true;
   $("#error-msg").textContent = msg;
@@ -135,6 +137,7 @@ function showError(msg, suggestion) {
   other.hidden = !suggestion;
   other.dataset.target = suggestion || "";
   other.textContent = suggestion ? `Analizar ${suggestion}` : "";
+  $("#error-cert").hidden = !offerCertificate;
   $("#error").hidden = false;
 }
 
@@ -467,7 +470,7 @@ const FAMILY_UI = {
   pq: { cls: "sev-ok", label: "Poscuánticos", hint: "diseñados para resistir" },
 };
 
-function inventory(inv) {
+function inventory(inv, seen = "Cada algoritmo visto desde afuera") {
   const c = inv.counts;
   const resistant = (c.symmetric || 0) + (c.hash || 0);
   const chips = [
@@ -499,7 +502,7 @@ function inventory(inv) {
     .join("");
   return `
     <div class="card">
-      <div class="section-head"><h3>Inventario criptográfico detectado</h3><p>Cada algoritmo visto desde afuera, clasificado por su riesgo frente a la computación cuántica.</p></div>
+      <div class="section-head"><h3>Inventario criptográfico detectado</h3><p>${seen}, clasificado por su riesgo frente a la computación cuántica.</p></div>
       <div class="inv-chips">${chips}</div>
       <div class="inv-table-wrap">
         <table class="inv-table">
@@ -678,6 +681,108 @@ function showTab(el, id, scroll) {
   if (scroll || tabs.getBoundingClientRect().top < 70) {
     window.scrollTo({ top: tabs.getBoundingClientRect().top + scrollY - 76, behavior: reduceMotion ? "auto" : "smooth" });
   }
+}
+
+// ---------------------------------------------------- certificado a mano
+
+const SECRET_RE = /PRIVATE KEY|BEGIN OPENSSH|BEGIN PGP/i;
+const CERT_MAX_BYTES = 64000;
+
+// Del texto solo salen los bloques de certificado: nada más se envía.
+function certificateBlocks(text) {
+  if (SECRET_RE.test(text)) throw new Error("Eso incluye una clave privada. No se envió nada: dejá solo el bloque del certificado.");
+  const blocks = text.match(/-----BEGIN CERTIFICATE-----[A-Za-z0-9+/=\s]+-----END CERTIFICATE-----/g);
+  if (!blocks) {
+    throw new Error("No encontramos un certificado. Pegá el bloque completo, desde -----BEGIN CERTIFICATE----- hasta -----END CERTIFICATE-----.");
+  }
+  return blocks.slice(0, 10).join("\n");
+}
+
+// Un archivo binario solo se acepta si por dentro tiene forma de certificado:
+// las claves privadas y los .pfx empiezan distinto.
+function looksLikeDerCertificate(b) {
+  const inside = (i) => (b[i] === 0x30 ? i + 2 + (b[i + 1] > 0x80 ? b[i + 1] & 0x7f : 0) : -1);
+  const body = inside(0);
+  const first = body < 0 ? -1 : inside(body);
+  return first >= 0 && (b[first] === 0xa0 || b[first] === 0x02);
+}
+
+function textFromFile(name, bytes) {
+  if (/\.(pfx|p12|key|jks|keystore)$/i.test(name)) {
+    throw new Error("Ese tipo de archivo suele traer claves privadas. No se envió. Exportá solo el certificado (.cer, .crt o .pem).");
+  }
+  const text = new TextDecoder().decode(bytes);
+  if (text.includes("-----BEGIN")) return text;
+  if (!looksLikeDerCertificate(bytes)) throw new Error("Ese archivo no parece un certificado. No se envió.");
+  const lines = btoa(String.fromCharCode(...bytes)).match(/.{1,64}/g);
+  return `-----BEGIN CERTIFICATE-----\n${lines.join("\n")}\n-----END CERTIFICATE-----\n`;
+}
+
+function certError(message) {
+  $("#cert-error").textContent = message;
+  $("#cert-error").hidden = false;
+}
+
+async function checkCertificate() {
+  const out = $("#cert-result");
+  const button = $("#cert-check");
+  $("#cert-error").hidden = true;
+  out.hidden = true;
+  try {
+    const body = certificateBlocks($("#cert-text").value);
+    button.disabled = true;
+    const response = await fetch(`${API}/api/certificate`, { method: "POST", headers: { "Content-Type": "text/plain" }, body });
+    const data = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "El servicio no pudo revisar el certificado.");
+    $("#error").hidden = true;
+    $("#results").hidden = true;
+    out.innerHTML = renderCertificate(data);
+    out.hidden = false;
+    out.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
+  } catch (e) {
+    // fetch falla con TypeError cuando no hay conexión con el servicio
+    certError(e instanceof TypeError ? "El servicio no está disponible en este momento. Probá de nuevo en unos minutos." : e.message);
+  } finally {
+    button.disabled = false;
+  }
+}
+
+function renderCertificate(r) {
+  const c = r.certificate;
+  const serious = r.findings.some((f) => f.severity === "critical" || f.severity === "high");
+  // Nunca verde: que esté en fecha no dice nada sobre la confianza, que acá no se comprueba.
+  const problem = r.status !== "valid" || serious;
+  const tone = r.status === "expired" ? "critical" : problem ? "high" : "low";
+  const day = (iso) => esc(fmtDate(iso, { dateStyle: "medium" }));
+  const names = c.san_count
+    ? esc(c.sans.join(", ")) + (c.san_count > c.sans.length ? ` y ${c.san_count - c.sans.length} más` : "")
+    : "Ningún nombre: los navegadores actuales lo rechazan";
+  return `
+    <div class="card">
+      <p class="kicker">Revisión del certificado</p>
+      <p class="cert-headline"><span class="pill sev-${tone}">${esc(r.headline)}</span></p>
+      <dl class="kv">
+        <dt>Nombre</dt><dd>${esc(c.subject || "—")}</dd>
+        <dt>Vale para</dt><dd>${names}</dd>
+        <dt>Emisor</dt><dd>${esc(c.issuer || "—")}${r.self_signed ? " (autofirmado)" : ""}</dd>
+        <dt>Clave pública</dt><dd>${esc(keyDesc(c))}</dd>
+        <dt>Firma</dt><dd>${esc(c.signature_algorithm)}</dd>
+        <dt>Vigencia</dt><dd>${day(c.not_before)} → ${day(c.not_after)} (${c.validity_days} días)</dd>
+      </dl>
+      ${r.is_ca ? '<p class="cert-hint">Es el certificado de una autoridad certificante, no el de un sitio o equipo.</p>' : ""}
+      ${r.status === "expired" ? '<p class="cert-hint">Si ya se emitió un certificado nuevo, falta instalarlo en el equipo que presentó este.</p>' : ""}
+      ${
+        problem
+          ? '<p class="cert-hint"><b>Si estás de visita en esa red:</b> no escribas contraseñas ni datos personales en una página que muestra un aviso de certificado, y avisale a la organización.</p>'
+          : '<p class="cert-hint">Que esté en fecha no quiere decir que sea de confianza: eso no lo comprobamos.</p>'
+      }
+      <p class="fine">Se revisó solo el certificado: no comprobamos la cadena de confianza ni qué equipo lo tiene instalado. No es el Quantum Readiness Score. Resultado orientativo.</p>
+    </div>
+    <div class="card">
+      <div class="section-head"><h3>Hallazgos</h3><p>Ordenados por prioridad.</p></div>
+      <div class="findings">${r.findings.map((f, i) => finding({ ...f, snippets: [] }, i)).join("")}</div>
+    </div>
+    ${inventory(r.inventory, "Cada algoritmo del certificado")}`;
 }
 
 // ------------------------------------------------------------- secciones
@@ -921,6 +1026,29 @@ $$("[data-focus-scan]").forEach((a) =>
     setTimeout(() => $("#target").focus(), 250);
   })
 );
+
+$("#cert-check")?.addEventListener("click", checkCertificate);
+$("#cert-file")?.addEventListener("change", async (e) => {
+  const file = e.target.files[0];
+  if (!file) return;
+  $("#cert-error").hidden = true;
+  try {
+    if (file.size > CERT_MAX_BYTES) throw new Error("Es demasiado grande para ser un certificado. No se envió.");
+    $("#cert-text").value = certificateBlocks(textFromFile(file.name, new Uint8Array(await file.arrayBuffer())));
+    checkCertificate();
+  } catch (err) {
+    $("#cert-text").value = "";
+    $("#cert-result").hidden = true;
+    certError(err.message);
+  } finally {
+    e.target.value = "";
+  }
+});
+$("#error-cert")?.addEventListener("click", () => {
+  $("#cert-tool").open = true;
+  $("#cert-tool").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
+  $("#cert-text").focus({ preventScroll: true });
+});
 
 route();
 lattice();

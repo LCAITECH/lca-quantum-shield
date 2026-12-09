@@ -141,6 +141,7 @@ Los pesos reflejan la urgencia de cada familia de algoritmos: RSA y ECC (clave p
 - `GET /api/scan?target=ejemplo.com`: resultado completo en JSON (`score`, `findings`, `plan`, `inventory`, `details`)
 - `GET /api/scan/stream?target=ejemplo.com`: el mismo resultado con progreso en vivo (Server-Sent Events)
 - `GET /api/methodology`, `GET /api/health`
+- `POST /api/certificate`: revisa un certificado en PEM enviado como texto (hasta 64 KB). No abre conexiones ni guarda nada, y rechaza cualquier texto con una clave privada
 
 ## Despliegue
 

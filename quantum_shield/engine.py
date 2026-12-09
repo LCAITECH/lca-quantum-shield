@@ -23,11 +23,15 @@ HOST_RE = re.compile(r"^(?=.{1,253}$)([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a
 
 
 class ScanError(Exception):
-    """Error mostrable al usuario. suggestion: otro dominio que sí se puede analizar."""
+    """Error mostrable al usuario.
 
-    def __init__(self, message: str, suggestion: str | None = None):
+    suggestion: otro dominio que sí se puede analizar.
+    certificate: tiene sentido ofrecer la revisión del certificado a mano.
+    """
+
+    def __init__(self, message: str, suggestion: str | None = None, certificate: bool = False):
         super().__init__(message)
-        self.suggestion = suggestion
+        self.suggestion, self.certificate = suggestion, certificate
 
 
 @dataclass
@@ -112,7 +116,7 @@ def _resolve(host: str) -> list[str]:
             f"{host} no está publicado en internet. Puede estar mal escrito o funcionar solo dentro de una red, "
             "como los portales de Wi-Fi: eso no se puede analizar desde afuera."
         )
-        raise ScanError(message, parent) from exc
+        raise ScanError(message, parent, certificate=True) from exc
 
 
 def _check_public(ip: str, host: str | None = None, public: bool = False) -> None:
@@ -123,7 +127,7 @@ def _check_public(ip: str, host: str | None = None, public: bool = False) -> Non
     message = f"{host or ip} apunta a una dirección interna o reservada: solo se puede analizar desde adentro de esa red, y con autorización."
     if not public:
         message += " Para auditorías internas, iniciá el servidor con LCA_ALLOW_PRIVATE=1."
-    raise ScanError(message, _published_parent(host) if host else None)
+    raise ScanError(message, _published_parent(host) if host else None, certificate=True)
 
 
 def _step_detail(key: str, res: dict) -> str:

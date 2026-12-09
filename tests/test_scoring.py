@@ -184,6 +184,9 @@ def test_todo_hallazgo_posible_tiene_explicacion_simple():
         ),
         evaluate(b.protocols(rsa_key_transport=True), b.pq(), b.cert(), b.no_ssh()),
     ]
+    from quantum_shield.certificate import analyze_pem
+
+    escenarios.append(analyze_pem(b.pem(desde=5)))  # revisión a mano: autofirmado y todavía no válido
     vistos = {f["id"] for r in escenarios for f in r["findings"]}
     assert vistos == set(PLAIN), f"sin cubrir: {set(PLAIN) - vistos}, sin texto: {vistos - set(PLAIN)}"
     for r in escenarios:

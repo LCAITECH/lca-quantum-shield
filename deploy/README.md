@@ -49,6 +49,7 @@ Cada sección tiene su propia dirección (`/por-que/`, `/explicado-simple/`, `/c
 | Cabeceras | CSP estricta, HSTS, `X-Frame-Options: DENY`, `nosniff`. |
 | Contenedor | Usuario sin privilegios, sistema de archivos de solo lectura, sin capacidades, 512 MB y 1 CPU. |
 | API | Sin `/docs` ni `/openapi.json`. |
+| Revisión de certificados | `POST /api/certificate`: hasta 64 KB y 20 revisiones cada 10 minutos por IP. No abre conexiones; con una clave privada no procesa nada. |
 
 ## API (contenedor)
 
