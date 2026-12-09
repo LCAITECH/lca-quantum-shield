@@ -77,8 +77,6 @@ function startScan(raw) {
   $("#scan-btn").disabled = true;
   document.body.classList.add("scanning");
   $("#results").hidden = true;
-  $("#cert-result").hidden = true;
-  $("#cert-tool").open = false;
   $("#error").hidden = true;
   $("#progress").hidden = false;
   $("#p-host").textContent = target.replace(/^https?:\/\//, "").split("/")[0];
@@ -249,6 +247,7 @@ function renderResults(r) {
             <li>VPN y comunicaciones entre sistemas</li>
             <li>Aplicaciones, librerías y firmas de código</li>
           </ul>
+          <p class="scope-cert no-print">¿Tenés un portal o un Wi-Fi interno? <a href="/certificado/" target="_blank" rel="noopener">Revisá su certificado →</a></p>
         </div>
       </div>
       <p class="scope-note">Un <b>${s.total}/100</b> significa que los servicios externos analizados obtuvieron ese puntaje según esta metodología, <b>no</b> que toda la organización esté preparada en ese porcentaje. Evaluar la infraestructura interna requiere una auditoría con autorización escrita del cliente.</p>
@@ -734,8 +733,6 @@ async function checkCertificate() {
     const response = await fetch(`${API}/api/certificate`, { method: "POST", headers: { "Content-Type": "text/plain" }, body });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(typeof data.detail === "string" ? data.detail : "El servicio no pudo revisar el certificado.");
-    $("#error").hidden = true;
-    $("#results").hidden = true;
     out.innerHTML = renderCertificate(data);
     out.hidden = false;
     out.scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "start" });
@@ -790,6 +787,7 @@ function renderCertificate(r) {
 // Sección -> dirección real. Cada sección es una página propia (mejor para Google y para compartir).
 const PATHS = {
   analizar: "/",
+  certificado: "/certificado/",
   "por-que": "/por-que/",
   simple: "/explicado-simple/",
   casos: "/casos/",
@@ -1043,11 +1041,6 @@ $("#cert-file")?.addEventListener("change", async (e) => {
   } finally {
     e.target.value = "";
   }
-});
-$("#error-cert")?.addEventListener("click", () => {
-  $("#cert-tool").open = true;
-  $("#cert-tool").scrollIntoView({ behavior: reduceMotion ? "auto" : "smooth", block: "center" });
-  $("#cert-text").focus({ preventScroll: true });
 });
 
 route();

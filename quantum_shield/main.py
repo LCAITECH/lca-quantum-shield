@@ -99,7 +99,7 @@ async def index():
     return FileResponse(WEB / "index.html")
 
 
-SECTIONS = ("por-que", "explicado-simple", "casos", "metodologia", "privacidad")
+SECTIONS = ("certificado", "por-que", "explicado-simple", "casos", "metodologia", "privacidad")
 
 
 @app.get("/{section}/", include_in_schema=False)

@@ -235,13 +235,11 @@ body.scanning .lead, body.scanning .trust, body.scanning .eyebrow { display: non
 .error-box .card { display: flex; gap: 16px; align-items: flex-start; border-color: rgba(251, 90, 120, 0.35); }
 .error-box svg { width: 26px; height: 26px; flex: none; fill: none; stroke: var(--critical); stroke-width: 1.8; stroke-linecap: round; }
 .error-box p { margin: 6px 0 0; color: var(--text-2); }
-.error-box .btn { margin-top: 14px; margin-right: 8px; }
+.error-box .btn { margin-top: 14px; margin-right: 8px; text-decoration: none; }
 
 /* Certificado a mano */
-.cert-tool { max-width: 680px; margin: 30px auto 0; text-align: left; border: 1px solid var(--border-strong); border-radius: 14px; background: var(--panel-2); }
-.cert-tool summary { cursor: pointer; padding: 14px 18px; font-size: 14px; }
-.cert-tool summary span { color: var(--teal); }
-.cert-body { padding: 0 18px 18px; font-size: 13.5px; color: var(--text-2); }
+.cert-tool { max-width: 760px; margin: 0 auto 28px; border: 1px solid var(--border-strong); border-radius: 14px; background: var(--panel-2); }
+.cert-body { padding: 8px 22px 22px; font-size: 13.5px; color: var(--text-2); }
 .cert-body textarea {
   width: 100%; box-sizing: border-box; resize: vertical; padding: 12px; border-radius: 11px;
   font: 12px/1.5 var(--mono); color: var(--text); background: var(--panel-solid); border: 1px solid var(--border-strong);
@@ -262,7 +260,10 @@ body.scanning .lead, body.scanning .trust, body.scanning .eyebrow { display: non
 .cert-result > * { min-width: 0; }
 .cert-headline .pill { font-size: 15px; }
 .cert-hint { padding: 12px 14px; border-radius: 10px; border: 1px solid var(--border-strong); }
-body.scanning .cert-tool:not([open]) { display: none; }
+.cert-link { margin-top: 10px; font-size: 13.5px; color: var(--muted); }
+.cert-link a, .scope-cert a, .page-head .lead a { color: var(--teal); text-decoration: underline; }
+.scope-cert { margin: 14px 0 0; font-size: 13.5px; color: var(--text-2); }
+body.scanning .cert-link { display: none; }
 
 /* Resultados */
 .results { display: grid; gap: 22px; margin-bottom: 90px; scroll-margin-top: 92px; }

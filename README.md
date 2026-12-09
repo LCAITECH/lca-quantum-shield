@@ -42,6 +42,7 @@ Cada sección es una página propia, con su dirección, título y descripción p
 | Sección | Dirección | Para qué |
 |---|---|---|
 | **Analizar** | `/` | El análisis y el informe, organizado en pestañas: Resumen, Inventario, Hallazgos, Plan de migración y Detalle técnico. El PDF incluye todas. |
+| **Certificado** | `/certificado/` | Revisión a mano del certificado de un portal Wi-Fi, una intranet o un equipo sin dirección pública, sin conectarse a esa red. |
 | **¿Por qué ahora?** | `/por-que/` | El riesgo explicado con el ejemplo de una clínica, a quién le importa más, la línea de tiempo oficial del NIST IR 8547 (final, octubre de 2026), lo que esas fechas **no** significan y enlaces a las fuentes oficiales. |
 | **Explicado simple** | `/explicado-simple/` | Glosario con analogías (candado, buzón, documento de identidad) y preguntas frecuentes, para quien no es técnico. |
 | **Casos** | `/casos/` | Los tres servidores del laboratorio (notas E, C y A): qué tiene cada uno, qué encontró el análisis y qué cambia de uno a otro. |

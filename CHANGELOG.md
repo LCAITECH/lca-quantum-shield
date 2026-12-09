@@ -8,7 +8,7 @@ Hay dos componentes con versión propia: la **aplicación** (análisis externo, 
 
 ### Agregado
 
-- **Revisión de un certificado a mano**, para portales de Wi-Fi, intranets y equipos sin dirección pública: se pega o se sube el certificado y se informa si está vencido, para qué nombres vale, quién lo emitió y qué algoritmos usa. No se conecta a ningún lado ni guarda nada, y el navegador envía solo los bloques de certificado.
+- **Revisión de un certificado a mano** (página `/certificado/`, con acceso desde el menú, la portada y el informe), para portales de Wi-Fi, intranets y equipos sin dirección pública: se pega o se sube el certificado y se informa si está vencido, para qué nombres vale, quién lo emitió y qué algoritmos usa. No se conecta a ningún lado ni guarda nada, y el navegador envía solo los bloques de certificado.
 - **Informe consolidado de la organización:** junta los `resultado.json` de varios servidores en un solo informe, con la nota del servidor más débil, plan, hallazgos por servidor, inventario y certificados compartidos (`python -m quantum_shield.agente.consolidar`).
 
 ### Cambiado

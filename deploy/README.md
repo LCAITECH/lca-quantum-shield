@@ -32,7 +32,7 @@ Para generarlo a mano: `python tools/build_pages.py` (deja todo en `site/`).
 2. Verificarla con el registro **TXT** que indica Google, cargado en el DNS de Cloudflare.
 3. En **Sitemaps**, enviar `https://quantum.lcaitech.com/sitemap.xml`.
 
-Cada sección tiene su propia dirección (`/por-que/`, `/explicado-simple/`, `/casos/`, `/metodologia/`, `/privacidad/`), con título, descripción, dirección canónica y datos estructurados propios. Los enlaces viejos con `#/seccion` redirigen solos a la dirección nueva.
+Cada sección tiene su propia dirección (`/certificado/`, `/por-que/`, `/explicado-simple/`, `/casos/`, `/metodologia/`, `/privacidad/`), con título, descripción, dirección canónica y datos estructurados propios. Los enlaces viejos con `#/seccion` redirigen solos a la dirección nueva.
 
 ## Protecciones de la versión pública (`LCA_PUBLIC=1`)
 

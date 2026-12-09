@@ -39,6 +39,13 @@ PAGES = [
         "criptográfico y obtené un informe orientativo en español.",
     ),
     (
+        "certificado",
+        "/certificado/",
+        "Revisar un certificado TLS a mano · LCA Quantum Shield",
+        "Revisá el certificado de un portal Wi-Fi, una intranet o un equipo: si venció, para qué nombres vale, quién "
+        "lo emitió y qué algoritmos usa. Sin conectarse a esa red.",
+    ),
+    (
         "por-que",
         "/por-que/",
         "Migración a criptografía poscuántica: NIST IR 8547",

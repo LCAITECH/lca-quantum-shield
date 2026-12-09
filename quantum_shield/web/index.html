@@ -35,6 +35,7 @@
     </a>
     <nav class="nav-links" aria-label="Secciones">
       <a href="/" data-nav="analizar">Analizar</a>
+      <a href="/certificado/" data-nav="certificado">Certificado</a>
       <a href="/por-que/" data-nav="por-que">¿Por qué ahora?</a>
       <a href="/explicado-simple/" data-nav="simple">Explicado simple</a>
       <a href="/casos/" data-nav="casos">Casos</a>
@@ -59,6 +60,7 @@
           </button>
         </form>
         <p class="examples" id="scan-use-note">Analizá únicamente dominios propios o con autorización expresa. <a href="/privacidad/">Términos de uso y privacidad</a>.</p>
+        <p class="cert-link">¿Un portal interno o un Wi-Fi con aviso de certificado? <a href="/certificado/">Revisalo a mano →</a></p>
         <dialog id="scan-consent" class="scan-consent" aria-labelledby="scan-consent-title" aria-describedby="scan-consent-scope">
           <form id="scan-consent-form" method="dialog">
             <p class="kicker">Uso responsable</p>
@@ -86,34 +88,6 @@
           <a class="pillar" href="/explicado-simple/"><b>Educación</b><span>Explicado para cualquiera, sin tecnicismos</span></a>
           <a class="pillar" href="/por-que/"><b>Respaldo oficial</b><span>Fechas y fuentes del NIST, verificables</span></a>
         </div>
-        <details class="cert-tool" id="cert-tool">
-          <summary><b>¿Es un portal interno o un equipo sin dirección pública?</b> <span>Revisá su certificado a mano</span></summary>
-          <div class="cert-body">
-            <p>Para el certificado de algo que no se puede alcanzar desde internet: el portal de un Wi-Fi, una intranet o un equipo. Pegalo o subí el archivo (<code>.cer</code>, <code>.crt</code>, <code>.der</code> o <code>.pem</code>). No nos conectamos a esa red.</p>
-            <div class="cert-facts">
-              <div><b>Qué te dice</b>Si está vencido, para qué nombres vale, quién lo emitió y qué algoritmos usa.</div>
-              <div><b>Qué no puede saber</b>Si tu equipo confía en quien lo emitió, qué aparato lo tiene instalado ni si el resto de la red es segura.</div>
-              <div><b>Qué pasa con lo que pegás</b>Tu navegador envía solo el certificado. Llega a nuestro servidor a través de Cloudflare y no se guarda. Puede incluir nombres de equipos, de la organización o de una persona.</div>
-            </div>
-            <details class="cert-how">
-              <summary>Cómo conseguir el certificado</summary>
-              <ol>
-                <li>En una computadora, abrí en el navegador la página que muestra el aviso.</li>
-                <li>Tocá el aviso de la barra de direcciones («No es seguro») y abrí el certificado.</li>
-                <li>Buscá «Exportar», que suele estar en «Detalles», y subí acá ese archivo. Los nombres cambian un poco según el navegador.</li>
-              </ol>
-              <p>Desde el celular casi nunca se puede exportar: anotá el nombre y la fecha de vencimiento que muestra, y avisale a la organización.</p>
-            </details>
-            <textarea id="cert-text" rows="6" spellcheck="false" autocomplete="off" aria-label="Certificado en formato PEM" placeholder="-----BEGIN CERTIFICATE-----&#10;…&#10;-----END CERTIFICATE-----"></textarea>
-            <div class="cert-actions">
-              <input id="cert-file" type="file" accept=".cer,.crt,.der,.pem">
-              <label class="btn" for="cert-file">Elegir archivo</label>
-              <button type="button" id="cert-check" class="btn primary">Revisar certificado</button>
-            </div>
-            <p class="cert-note">No pegues claves privadas. Si el texto incluye una, tu navegador no envía nada.</p>
-            <p id="cert-error" class="cert-error" role="alert" hidden></p>
-          </div>
-        </details>
       </section>
 
       <section id="progress" class="progress" hidden>
@@ -137,12 +111,50 @@
             <h3>No pudimos completar el análisis</h3>
             <p id="error-msg"></p>
             <button type="button" id="error-suggest" class="btn primary" hidden></button>
-            <button type="button" id="error-cert" class="btn" hidden>Revisar el certificado a mano</button>
+            <a id="error-cert" class="btn" href="/certificado/" hidden>Revisar el certificado a mano</a>
           </div>
         </div>
       </section>
 
       <section id="results" class="results" hidden></section>
+    </div>
+
+    <!-- ============================================================ CERTIFICADO -->
+    <div class="view" data-view="certificado" hidden>
+      <section class="page-head">
+        <p class="kicker">Revisión a mano</p>
+        <h1>Revisá un certificado que no está en internet</h1>
+        <p class="lead">El del portal de un Wi-Fi, una intranet o un equipo sin dirección pública. Si tu sitio está en internet, no hace falta: <a href="/">analizalo por su dominio</a> y el certificado sale en el informe.</p>
+      </section>
+
+      <section class="cert-tool" id="cert-tool">
+          <div class="cert-body">
+            <p>Pegalo o subí el archivo (<code>.cer</code>, <code>.crt</code>, <code>.der</code> o <code>.pem</code>). No nos conectamos a esa red.</p>
+            <div class="cert-facts">
+              <div><b>Qué te dice</b>Si está vencido, para qué nombres vale, quién lo emitió y qué algoritmos usa.</div>
+              <div><b>Qué no puede saber</b>Si tu equipo confía en quien lo emitió, qué aparato lo tiene instalado ni si el resto de la red es segura.</div>
+              <div><b>Qué pasa con lo que pegás</b>Tu navegador envía solo el certificado. Llega a nuestro servidor a través de Cloudflare y no se guarda. Puede incluir nombres de equipos, de la organización o de una persona.</div>
+            </div>
+            <details class="cert-how">
+              <summary>Cómo conseguir el certificado</summary>
+              <ol>
+                <li>En una computadora, abrí en el navegador la página que muestra el aviso.</li>
+                <li>Tocá el aviso de la barra de direcciones («No es seguro») y abrí el certificado.</li>
+                <li>Buscá «Exportar», que suele estar en «Detalles», y subí acá ese archivo. Los nombres cambian un poco según el navegador.</li>
+              </ol>
+              <p>Desde el celular casi nunca se puede exportar: anotá el nombre y la fecha de vencimiento que muestra, y avisale a la organización.</p>
+            </details>
+            <textarea id="cert-text" rows="6" spellcheck="false" autocomplete="off" aria-label="Certificado en formato PEM" placeholder="-----BEGIN CERTIFICATE-----&#10;…&#10;-----END CERTIFICATE-----"></textarea>
+            <div class="cert-actions">
+              <input id="cert-file" type="file" accept=".cer,.crt,.der,.pem">
+              <label class="btn" for="cert-file">Elegir archivo</label>
+              <button type="button" id="cert-check" class="btn primary">Revisar certificado</button>
+            </div>
+            <p class="cert-note">No pegues claves privadas. Si el texto incluye una, tu navegador no envía nada.</p>
+            <p id="cert-error" class="cert-error" role="alert" hidden></p>
+          </div>
+      </section>
+
       <section id="cert-result" class="cert-result" hidden></section>
     </div>
 
